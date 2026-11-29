@@ -23,20 +23,24 @@ function uiIcon(name, size = 24) {
   return `<svg class="ui-icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name] || paths.game}</svg>`;
 }
 function browseNav(active) {
-  return `<nav class="browse-nav" aria-label="주 메뉴">${[['home','home','홈',"showScreen('home');renderHome()"],['study','book','배우기','goStudy()'],['mini','game','놀이터','goMiniMenu()']].map(([id,icon,label,action])=>`<button ${id===active?'aria-current="page"':''} onclick="${action}">${uiIcon(icon)}<span>${label}</span></button>`).join('')}</nav>`;
+  return gameDock(active);
 }
 function browseHeading(active, title, description) {
-  return `<div class="screen-header"><button class="back-btn" onclick="showScreen('home');renderHome()">← 홈</button><h2>${title}</h2></div>${browseNav(active)}<div class="page-intro"><p class="eyebrow">어린이체스 · ${title}</p><h1>${description}</h1></div>`;
+  return `<div class="screen-header"><button class="back-btn" onclick="showScreen('home');renderHome()">← 홈</button><h2>${title}</h2>${hudStars()}</div>${browseNav(active)}`;
+}
+function hudStars() {
+  return `<button class="hud-stars" onclick="goReward()" aria-label="내 별 ${getAllStars()}개 · 기록 보기"><span aria-hidden="true">⭐</span><b>${getAllStars()}</b></button>`;
 }
 function goStudy() {
   leaveActivity(); showScreen('study'); renderStudy();
 }
 function renderStudy() {
   const intro=homeEntryDetail('mission');
-  const card=(icon,title,desc,action,tone)=>`<button class="study-card ${tone}" onclick="${action}"><span class="feature-icon">${uiIcon(icon,28)}</span><span><strong>${title}</strong><small>${desc}</small></span><span class="card-verb">열기</span></button>`;
-  document.getElementById('screen-study').innerHTML=`<div class="screen-wrap browse-screen">${browseHeading('study','배우기','한 수를 배우면,<br>생각이 자라요.')}<div class="study-path">
-    <section class="study-step"><p class="eyebrow">체스가 처음이라면</p>${card('sprout','체스 처음 배우기',`${intro.saved?'이어서 배우기 · ':''}${intro.desc}`,"enterActivity('mission')",'study-mint')}<button class="text-button study-map-link" onclick="goAdventure()">${uiIcon('map',18)} 모험 지도에서 말 골라 배우기</button></section>
-    <section class="study-step"><p class="eyebrow">한 수씩 익숙해지기</p>${card('book','체스 수업',`${LESSONS.length}개 주제 · 내 말 지키기부터 체크메이트까지`,"goLessons('study')",'study-gold')}</section>
-    <section class="study-step"><p class="eyebrow">조금 더 멀리 내다보기</p>${card('medal','승급 과정','두 수 메이트 · 끝내기 · 초반 원칙',"goCourse('study')",'study-lilac')}</section>
-    </div><button class="coach-entry" onclick="goCoach()">${uiIcon('search')}<span><strong>내 대국 코치</strong><small>지난 대국에서 다음 한 수를 배워요</small></span></button><p class="section-note">어디서 시작해도 괜찮아요. 하던 수업과 기록은 그대로 이어져요.</p></div>`;
+  const card=(icon,title,desc,action,tone,extra='')=>`<button class="study-card ${tone}" onclick="${action}"><span class="feature-icon study-art" aria-hidden="true">${icon}</span><span><strong>${title}</strong><small>${desc}</small></span>${extra}</button>`;
+  document.getElementById('screen-study').innerHTML=`<div class="screen-wrap browse-screen study-screen">${browseHeading('study','배우기')}<div class="study-path">
+    ${card(getPieceSVGForSkin('royal','wP',60),'체스 처음 배우기',`${intro.saved?'이어서 배우기 · ':''}${intro.desc}`,"enterActivity('mission')",'study-mint')}
+    ${card(gameIcon('learn',64),'체스 수업',`${LESSONS.length}개 주제 · 지키기부터 메이트까지`,"goLessons('study')",'study-gold')}
+    ${card(getPieceSVGForSkin('royal','wQ',60),'승급 과정','두 수 메이트 · 끝내기 · 초반 원칙',"goCourse('study')",'study-lilac')}
+    ${card(gameIcon('records',64),'내 대국 코치','지난 대국에서 다음 한 수를 배워요','goCoach()','study-sky coach-entry')}
+    </div><button class="text-button study-map-link" onclick="goAdventure()">${uiIcon('map',18)} 모험 지도에서 말 골라 배우기</button></div>`;
 }

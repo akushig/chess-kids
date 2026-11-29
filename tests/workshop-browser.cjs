@@ -29,26 +29,27 @@ const output=process.env.CHESS_WORKSHOP_QA_OUTPUT||'/tmp/chess-workshop-qa';
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
    }
    await visiblePreview();
-   // Exercise a real wheel scroll before clicking the final skin in the catalogue.
-   await page.mouse.move(width/2,height-40);await page.mouse.wheel(0,5000);
-   await page.waitForFunction(()=>scrollY>100);
-   await page.waitForFunction(()=>document.querySelector('.workshop-preview-dock').getBoundingClientRect().top<9);
+   // The catalogue pages sideways; a real mouse wheel turns its pages while the screen itself never scrolls.
+   const pager=page.locator('.workshop-grid'),pagerBox=await pager.boundingBox();
+   await page.mouse.move(width/2,pagerBox.y+pagerBox.height/2);await page.mouse.wheel(0,5000);
+   await page.waitForFunction(()=>document.querySelector('.workshop-grid').scrollLeft>100);
+   assert.equal(await page.evaluate(()=>scrollY),0,'the screen does not scroll');
    await visiblePreview();
    const card=page.getByRole('button',{name:'종이접기 왕국',exact:true});
    await card.scrollIntoViewIfNeeded();
    const cardBox=await card.boundingBox(),dockBox=await dock.boundingBox();
-   assert.ok(cardBox.y+cardBox.height/2>=dockBox.y+dockBox.height,`${width}x${height}: last skin is clickable below preview: ${JSON.stringify({cardBox,dockBox})}`);
-   const scroll=await page.evaluate(()=>scrollY);
+   assert.ok(cardBox.y+cardBox.height/2>=dockBox.y+dockBox.height&&cardBox.x>=0&&cardBox.x+cardBox.width<=width+1,`${width}x${height}: last skin is clickable below preview: ${JSON.stringify({cardBox,dockBox})}`);
+   const inView=async()=>{const r=await page.locator('.workshop-card').filter({hasText:'종이접기 왕국'}).boundingBox(),g=await pager.boundingBox();return r.x>=g.x-1&&r.x+r.width<=g.x+g.width+1;};
    await card.click();
    assert.equal(await page.evaluate(()=>currentSkin),'origami');
-   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<1,'selecting a skin keeps the catalogue position');
+   {const r=await page.locator('.workshop-card').filter({hasText:'종이접기 왕국'}).boundingBox(),g=await pager.boundingBox(),sl=await page.evaluate(()=>[document.querySelector('.workshop-grid').scrollLeft,document.querySelector('.workshop-grid').clientWidth]);assert.ok(await inView(),'selecting a skin keeps the chosen card on the visible page '+JSON.stringify({r,g,sl,width,height}));}
    await visiblePreview();
    assert.equal(await page.locator('.workshop-board [data-sprite-skin="origami"]').count(),12);
    await page.screenshot({path:path.join(output,`${width}x${height}-scrolled.png`)});
    await page.getByRole('button',{name:'종이접기 왕국 말 12종 크게 보기',exact:true}).click();
    assert.equal(await page.locator('#skin-detail-overlay .detail-piece').count(),12);
    await page.getByRole('button',{name:'공방으로 돌아가기',exact:true}).click();
-   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-scroll)<1,'closing the enlarged preview keeps the catalogue position');
+   assert.ok(await inView(),'closing the enlarged preview keeps the catalogue page');
    await visiblePreview();
    await page.getByRole('button',{name:'♞ 말 모션 보기',exact:true}).click();
    assert.equal(await page.getByRole('dialog').count(),1);await page.locator('.dialog-close').click();

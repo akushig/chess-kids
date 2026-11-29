@@ -128,7 +128,7 @@ function courseStageHTML(stage) {
   const s = courseStageSummary(stage.id), owned = courseOwnsStage(stage.id), pct = Math.round(s.cleared / s.total * 100);
   const test = s.test?.passed ? `🏅 수료 · ${s.test.best ?? s.test.score}/${s.test.total}` : s.test ? `시험 ${s.test.score}/${s.test.total} · 다시 도전` : '아직 시험 전';
   return `<section class="course-stage" aria-labelledby="course-stage-${stage.id}"><div class="course-stage-head"><span class="course-stage-icon" aria-hidden="true">${stage.icon}</span><div><h3 id="course-stage-${stage.id}">${stage.number}단계 · ${stage.title}${owned ? '' : ' <b class="course-lock">🔒 일부 무료</b>'}</h3><p>${stage.summary}</p><span class="lesson-bar course-bar" role="progressbar" aria-label="${stage.number}단계 클리어한 판" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.cleared}"><i style="width:${pct}%"></i></span><small>${s.cleared}/${s.total}판 · 주제 ${s.done}/${s.topics.length} 완료 · ${test}</small></div></div>
-    <div class="lesson-cards">${s.topics.map(courseTopicCardHTML).join('')}</div>
+    <div class="lesson-cards h-pager">${s.topics.map(courseTopicCardHTML).join('')}</div><div class="pager-dots" aria-hidden="true"></div>
     <div class="course-stage-actions"><button class="action-btn ${owned ? 'green' : 'secondary'}" onclick="courseTestDialog('${stage.id}')">${owned ? '📝' : '🔒'} ${stage.number}단계 승급 시험</button><button class="action-btn secondary" onclick="courseMatchDialog('${stage.id}')">⚔️ 실전 승급전${s.match ? ' ✓' : ''}</button>${s.test?.passed ? `<button class="action-btn secondary" onclick="courseCertificate('${stage.id}')">🏅 수료증</button>` : ''}</div></section>`;
 }
 // 단계 탭: 한 번에 한 단계의 주제만 보여 준다(긴 목록을 줄인다). 처음에는 아직 끝내지 않은 첫 단계.
@@ -140,7 +140,7 @@ function renderCourseHome() {
   if (!courseStage(courseStageTab)) courseStageTab = courseDefaultStage();
   const note = mode === 'preview' ? `<p class="course-preview-note">🌐 웹 미리보기: 모든 판을 써 볼 수 있어요. 앱에서는 단계마다 첫 주제와 주제마다 처음 ${COURSE_FREE_LEVELS}판이 무료예요.</p>`
     : mode === 'locked' ? '<p class="course-preview-note">🔒 앱 잠금 미리보기 중이에요. 보호자 화면에서 끌 수 있어요.</p>' : '';
-  document.getElementById('screen-course').innerHTML = `<div class="screen-wrap lesson-list course-list"><div class="screen-header"><button class="back-btn" onclick="${courseOrigin === 'play' ? 'goPlay()' : (courseOrigin === 'study' ? 'goStudy()' : "showScreen('home');renderHome()")}">← ${courseOrigin === 'play' ? '체스 대전' : courseOrigin === 'study' ? '배우기' : '홈'}</button><h2>승급 과정</h2></div>
+  document.getElementById('screen-course').innerHTML = `<div class="screen-wrap lesson-list course-list course-list-screen"><div class="screen-header"><button class="back-btn" onclick="${courseOrigin === 'play' ? 'goPlay()' : (courseOrigin === 'study' ? 'goStudy()' : "showScreen('home');renderHome()")}">← ${courseOrigin === 'play' ? '체스 대전' : courseOrigin === 'study' ? '배우기' : '홈'}</button><h2>승급 과정</h2></div>
     <section class="lesson-course course-intro"><h3>3단계 · ${COURSE_TOPICS.length}개 주제 · ${total}판</h3><p>체스 수업 다음 단계예요. 이번에는 <b>두 수 이상</b> 내다봐요. 단계마다 <b>승급 시험</b>을 통과하면 수료증을 받아요. 나는 <b>흰색</b>이에요.</p>${note}</section>
     <div class="workshop-tabs course-tabs" role="tablist" aria-label="단계">${COURSE_STAGES.map(s => { const sum = courseStageSummary(s.id); return `<button role="tab" aria-selected="${courseStageTab === s.id}" class="workshop-tab${courseStageTab === s.id ? ' active' : ''}" onclick="courseSetStage('${s.id}')">${s.number}단계${sum.test?.passed ? ' 🏅' : ''}</button>`; }).join('')}</div>
     ${courseStageHTML(courseStage(courseStageTab))}

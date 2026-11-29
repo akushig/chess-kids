@@ -1,0 +1,15 @@
+Use case: stylized-concept
+Asset type: transparent square game menu sprite sheet for Korean children age 5–10.
+Canvas: square, 1536x1536 pixels, real alpha transparency.
+One sprite sheet image with EXACTLY 6 game menu icons arranged in a 3-column x 2-row grid, each icon centred in its own equal cell with generous transparent padding (at least 10% of the cell on every side).
+Common style: glossy chunky 3D cartoon game icons, thick soft dark-navy outline, bright saturated colours, top-left lighting, slightly tilted for playfulness, readable at 56px.
+Row 1 left to right:
+(1) BATTLE — two crossed cartoon swords in front of a golden chess king crown.
+(2) LEARN — an open storybook with a small white chess pawn popping out and a yellow star.
+(3) PLAYGROUND — a colourful jigsaw puzzle piece with a cute knight chess piece head peeking over it.
+Row 2 left to right:
+(4) WORKSHOP — a painter's palette with paint blobs and a brush, a tiny crown on top.
+(5) RECORDS — a shiny golden trophy cup with a big star.
+(6) KNIGHT JOURNEY — a rolled treasure map with a red flag pin and a small knight piece silhouette.
+The names and numbers above identify the six icons only; do not render any names, letters, labels or numbers anywhere.
+Constraints: genuinely transparent background, no drawn checkerboard, no grid lines, no cell borders, no text, no numbers, no ground shadows outside the icon. Each icon is a separate complete object contained inside its cell, with no overlap between cells.

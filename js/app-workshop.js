@@ -103,10 +103,19 @@ function renderWorkshop() {
   if (workshopTab === 'effect') grid = WORKSHOP_EFFECTS.map(e => workshopCard({ id: e.id, selected: d.effect === e.id, open: workshopHas(e.need), label: e.name, sub: WORKSHOP_NEED_TEXT[e.need] || '', preview: `<span class="workshop-emoji" aria-hidden="true">${e.icon}</span>`, action: workshopHas(e.need) ? `workshopPick('effect','${e.id}')` : `workshopLocked('${WORKSHOP_NEED_TEXT[e.need]}을(를) 하면 열려요.')` })).join('');
   if (workshopTab === 'title') grid = WORKSHOP_TITLES.map(x => workshopCard({ id: x.id, selected: d.title === x.id, open: workshopHas(x.need), label: x.name, sub: WORKSHOP_NEED_TEXT[x.need] || '', preview: `<span class="workshop-emoji" aria-hidden="true">${x.icon}</span>`, action: workshopHas(x.need) ? `workshopPick('title','${x.id}')` : `workshopLocked('${WORKSHOP_NEED_TEXT[x.need]}을(를) 하면 받아요.')` })).join('');
   const back = workshopBack === 'reward' ? `<button class="back-btn" onclick="goReward()">← 내가 모은 별</button>` : `<button class="back-btn" onclick="showScreen('home');renderHome()">← 홈</button>`;
-  document.getElementById('screen-workshop').innerHTML = `<div class="screen-wrap workshop-screen"><div class="screen-header">${back}<h2>나의 체스 공방</h2></div><div class="workshop-preview-dock">${workshopPreviewHTML()}
+  // Keep the page of the sideways catalogue when re-rendering the same tab (e.g. after picking a skin).
+  const oldGrid = document.querySelector('#screen-workshop .workshop-grid');
+  const keepIndex = oldGrid && oldGrid.dataset.tab === workshopTab ? [...oldGrid.children].findIndex(c => c.offsetLeft + c.offsetWidth > oldGrid.scrollLeft + 4) : -1;
+  document.getElementById('screen-workshop').innerHTML = `<div class="screen-wrap workshop-screen"><div class="screen-header">${back}<h2>나의 체스 공방</h2>${hudStars()}</div><div class="workshop-preview-dock">${workshopPreviewHTML()}
     <div class="workshop-tabs" role="tablist" aria-label="꾸밀 것">${tabs.map(([id, label]) => `<button role="tab" aria-selected="${workshopTab === id}" class="workshop-tab${workshopTab === id ? ' active' : ''}" onclick="workshopTab='${id}';renderWorkshop()">${label}</button>`).join('')}</div></div>
-    <div class="workshop-grid" role="tabpanel">${grid}</div>
-    <p class="section-note">말 스킨은 모두 무료예요. 판·효과·칭호는 놀이와 배움으로 열어요.</p></div>`;
+    <div class="workshop-grid h-pager" role="tabpanel" data-tab="${workshopTab}">${grid}</div><div class="pager-dots" aria-hidden="true"></div>
+    <p class="section-note">말 스킨은 모두 무료예요. 판·효과·칭호는 놀이와 배움으로 열어요.</p>${browseNav('workshop')}</div>`;
+  const newGrid = document.querySelector('#screen-workshop .workshop-grid');
+  const keep = newGrid && keepIndex > 0 ? newGrid.children[keepIndex] : null;
+  if (keep) newGrid.scrollLeft = keep.offsetLeft - newGrid.firstElementChild.offsetLeft;
+  // The card in use always stays on the visible page (also when the page layout changed after picking).
+  const used = newGrid && newGrid.querySelector('.workshop-card.active');
+  if (used && (used.offsetLeft < newGrid.scrollLeft || used.offsetLeft + used.offsetWidth > newGrid.scrollLeft + newGrid.clientWidth + 1)) newGrid.scrollLeft = used.offsetLeft - newGrid.firstElementChild.offsetLeft;
 }
 function workshopPick(kind, id) {
   if (kind === 'skin') { if (!isSkinUnlocked(id) || !workshopSkinVisible(id)) return; setSkin(id); }

@@ -153,9 +153,10 @@ function renderPlaySetup() {
           <p class="play-entry-note">${t('playEntryNote')}</p>
         </div>`}
       </div>
+      <div class="play-more-row">
       <details class="setup-disclosure play-variants"><summary>배운 말로 첫 대전<small>말 한 종류만 더해서 가볍게</small></summary><section class="play-starters" aria-labelledby="play-starters-title"><h3 id="play-starters-title">배운 말로 첫 대전</h3><p class="play-note">왕과 폰에 한 종류의 말만 더한 판이에요. 상대: 컴퓨터 ${playLevelLabel(s.level)}</p><div class="play-starter-list">${Object.entries(PLAY_PRESETS).map(([key,p])=>`<button class="play-starter choice-card" onclick="playStarterBattle('${key}')"><span class="choice-icon" aria-hidden="true">${getPieceSVG('w'+key,34)}</span><span class="choice-text"><strong>${playPresetTitle(key)}</strong><small>${p.desc}${progressLedger().achievements?.[p.id]?' · ✓ 해봤어요':''}</small></span><span class="choice-arrow" aria-hidden="true">›</span></button>`).join('')}</div></section></details>
       <details class="setup-disclosure play-extras"><summary>다른 방식으로 두기<small>원정대 · 팀 체스 · 코치</small></summary>${playContentMenuHTML(`<button class="content-card choice-card play-coach-card" onclick="goCoach()"><span class="choice-icon" aria-hidden="true">${uiIcon('search')}</span><span class="choice-text"><strong>내 대국 코치</strong><span>${coachRecords().length?'지난 대국에서 살펴볼 장면 찾기':'컴퓨터와 한 판을 끝까지 두면 열려요'}</span></span><span class="choice-arrow" aria-hidden="true">›</span></button><button class="content-card choice-card play-lesson-link" onclick="goLessons('play')"><span class="choice-icon" aria-hidden="true">${uiIcon('book')}</span><span class="choice-text"><strong>체스 수업</strong><span>${LESSONS.length}개 주제와 무한 연습</span></span><span class="choice-arrow" aria-hidden="true">›</span></button><button class="content-card choice-card play-course-link" onclick="goCourse('play')"><span class="choice-icon" aria-hidden="true">${uiIcon('medal')}</span><span class="choice-text"><strong>승급 과정</strong><span>두 수 메이트·끝내기·초반 원칙</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>`)}
-      </details>
+      </details></div>
     </div>
   `;
 }
@@ -779,17 +780,18 @@ function goReward() {
   }).join('');
 
   document.getElementById('screen-reward').innerHTML = `
-    <div class="screen-wrap">
+    <div class="screen-wrap reward-screen">
       <div class="screen-header">
         <button class="back-btn" onclick="showScreen('home'); renderHome()">← ${t('btnBack')}</button>
         <h2>${t('rewardTitle')}</h2>
       </div>
       <div class="reward-wrap">
-        <div class="reward-hero"><span class="reward-hero-star" aria-hidden="true">⭐</span><div class="reward-hero-text"><div class="reward-big">${allStars}</div><div class="reward-label">내가 모은 별</div></div><button class="action-btn secondary" onclick="goWorkshop('skin','reward')">🎨 꾸미기</button></div>
-        ${sourceCards}${learningSummaryHTML()}
+        <div class="reward-top"><div class="reward-hero"><span class="reward-hero-star" aria-hidden="true">⭐</span><div class="reward-hero-text"><div class="reward-big">${allStars}</div><div class="reward-label">내가 모은 별</div></div><button class="action-btn secondary" onclick="goWorkshop('skin','reward')">🎨 꾸미기</button></div>
+        ${sourceCards}</div>${learningSummaryHTML()}
         <div class="roadmap-title">${t('rewardRoadmap')}</div>
-        <div class="roadmap-list">${roadmap}</div>
+        <div class="roadmap-list h-pager">${roadmap}</div><div class="pager-dots" aria-hidden="true"></div>
       </div>
+      ${browseNav('reward')}
     </div>
   `;
 }

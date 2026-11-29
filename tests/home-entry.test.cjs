@@ -4,7 +4,7 @@ const home=(run,elements)=>{run('renderHome()');return elements.get('screen-home
 test('home groups all activities into play, study and playground while keeping a direct knight entry',()=>{
  const {run,elements}=load();const html=home(run,elements);
  for(const action of ['goPlay()','goStudy()','goMiniMenu()',"enterActivity('knight')",'goWorkshop()','goReward()'])assert.ok(html.includes(`onclick="${action}"`),action);
- assert.equal((html.match(/class="destination-card /g)||[]).length,2);
+ assert.equal((html.match(/class="destination-card /g)||[]).length,3);
  assert.doesNotMatch(html,/experience-picker|어디서 시작할까요|resume-card/);
  run('goStudy()');const study=elements.get('screen-study').innerHTML;
  for(const action of ["enterActivity('mission')",'goAdventure()',"goLessons('study')","goCourse('study')",'goCoach()'])assert.ok(study.includes(`onclick="${action}"`),action);

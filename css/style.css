@@ -864,7 +864,7 @@ body {
 }
 /* 위쪽 친구가 자기 기물을 바로 보도록 검은 기물을 뒤집음 */
 .chess-board.face-to-face .board-cell.pc-b > *,
-.chess-board.face-to-face .move-anim.pc-b > * { transform: rotate(180deg); }
+.chess-board.face-to-face .move-anim.pc-b > * { transform: rotate(180deg); transform-origin: center; }
 
 /* ===== 리워드 화면 ===== */
 .reward-wrap {
@@ -2374,7 +2374,8 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .net-hint{font-size:.74rem;font-weight:600;color:var(--ink-3);margin-left:6px}
 .net-saved-card{width:100%;max-width:560px;margin:0 auto 10px}
 .chess-board.flipped{transform:rotate(180deg)}
-.chess-board.flipped .board-cell>*,.chess-board.flipped .move-anim>*{rotate:180deg}
+.chess-board.flipped .board-cell>*,.chess-board.flipped .move-anim>*{transform:rotate(180deg);transform-origin:center}
+/* 그림 말(.royal-piece)은 발밑을 기준으로 흔들리므로, 뒤집을 때만 가운데를 기준으로 돌려 칸 밖으로 밀려나지 않게 함 */
 .chess-board.flipped .board-cell>.play-cell-alert,.chess-board.flipped .board-cell>.play-cell-special{rotate:none;transform:translateX(-50%) rotate(180deg);top:auto;bottom:0}
 .net-pill{display:inline-flex;align-items:center;gap:6px;flex:none;min-height:32px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:.8rem;font-weight:800;color:var(--ink);white-space:nowrap}
 .net-pill i{width:10px;height:10px;border-radius:50%;background:#9aa9b4}

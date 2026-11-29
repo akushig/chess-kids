@@ -33,7 +33,7 @@ fs.mkdirSync(output,{recursive:true});
     assert.deepEqual(escaped,[],`${width} ${label}: text escaped its control`);checks.push({width,label});
    }
    await check('home');
-   assert.equal(await page.locator('.home-destinations button').count(),2);
+   assert.equal(await page.locator('.home-destinations button').count(),3);
    await page.screenshot({path:`${output}/home-${width}.png`,fullPage:true,animations:'disabled'});
    await page.getByRole('button',{name:'배우기',exact:true}).click();await check('study');
    await page.screenshot({path:`${output}/study-${width}.png`,fullPage:true,animations:'disabled'});
@@ -69,13 +69,13 @@ fs.mkdirSync(output,{recursive:true});
    assert.equal(await page.locator('#play-board-settings').evaluate(el=>el.open),true,'setting changes keep their panel open');
    assert.equal(await page.evaluate(()=>getPlaySettings().small),true);
    await check('expanded board options');
-   await page.locator('.play-variants>summary').click();await page.locator('.play-extras>summary').click();await check('all play options');
+   await page.locator('#play-board-settings>summary').click();await page.locator('.play-variants>summary').click();await check('first battle sheet');await page.locator('.play-variants>summary').click();await page.locator('.play-extras>summary').click();await check('all play options');
    await page.screenshot({path:`${output}/play-${width}.png`,fullPage:true,animations:'disabled'});
    await page.evaluate(()=>{updateProfile(activeProfile,'아주 긴 이름을 가진 우리집 체스 기사님','🙂');goStudy();});
    await page.evaluate(()=>document.documentElement.style.fontSize='24px');await check('study with 150 percent text');
    await page.evaluate(()=>{goMiniMenu('explore');renderMiniMenu('challenge');});await check('games with 150 percent text');
    await page.evaluate(()=>{document.documentElement.style.fontSize='';showScreen('home');renderHome();});await check('long profile name');
-   await page.locator('.home-personal button').filter({hasText:'공방'}).click();await check('workshop');
+   await page.locator('#screen-home .game-dock button').filter({hasText:'공방'}).click();await check('workshop');
    await page.evaluate(()=>{leaveActivity();goReward();});await check('records');
    await context.close();
   }

@@ -50,7 +50,7 @@ const SMALL='3rk3/2ppp3/8/8/8/8/2PPP3/3RK3 w - - 0 1';
   await home();await primary('체스 대전').click();
   assert.equal(await play.locator('.play-mode').filter({hasText:'컴퓨터와 두기'}).count(),1);assert.equal(await play.locator('.play-mode').filter({hasText:'함께 두기'}).count(),1);
   assert.doesNotMatch(await play.innerText(),/온라인/);await page.getByRole('button',{name:'5단계 · 보통',exact:true}).click();
-  await play.locator('#play-board-settings>summary').click();await play.locator('.play-chip').filter({hasText:'모든 말로 한 판'}).click();await play.getByRole('button',{name:'컴퓨터와 새 판 시작',exact:true}).click();
+  await play.locator('#play-board-settings>summary').click();await play.locator('.play-chip').filter({hasText:'모든 말로 한 판'}).click();await play.locator('#play-board-settings>summary').click();await play.getByRole('button',{name:'컴퓨터와 새 판 시작',exact:true}).click();
   assert.equal(await position(),await ev(f=>ChessGame.fromFEN(f).positionKey(),SMALL));
   await cells().nth(50).click();await cells().nth(42).click();await page.waitForFunction(()=>state.game.turn==='w'&&state.actionHistory.length>=2,null,{timeout:15000});
   // The computer's reply may give check; its explanation must be acknowledged first.
@@ -108,7 +108,7 @@ const SMALL='3rk3/2ppp3/8/8/8/8/2PPP3/3RK3 w - - 0 1';
 
   // --- A-2 same device: short game, move timer, seating and helper survive; fresh full timer; clock pauses for the result. ---
   await ev(()=>goPlay());await play.locator('.play-mode').filter({hasText:'함께 두기'}).click();await play.locator('.play-timers .play-chip').filter({hasText:'30초'}).click();
-  if(!await play.locator('#play-board-settings').evaluate(e=>e.open))await play.locator('#play-board-settings>summary').click();await play.locator('.play-chip').filter({hasText:'마주 보고 두기'}).click();await play.locator('.play-chip').filter({hasText:'천천히 계속하기'}).click();
+  if(!await play.locator('#play-board-settings').evaluate(e=>e.open))await play.locator('#play-board-settings>summary').click();await play.locator('.play-chip').filter({hasText:'마주 보고 두기'}).click();await play.locator('.play-chip').filter({hasText:'천천히 계속하기'}).click();await play.locator('#play-board-settings>summary').click();
   await play.getByRole('button',{name:'같은 기기에서 함께 두기 시작',exact:true}).click();if(await page.getByRole('dialog').count())await page.getByRole('button',{name:'새 판 시작',exact:true}).click();
   assert.equal(await play.locator('.screen-header h2').innerText(),'같은 기기에서 함께');assert.doesNotMatch(await play.innerText(),/온라인/);
   const friend=await config();assert.deepEqual([friend.mode,friend.timer,friend.face,friend.autoMove,friend.small],['friend',30,false,true,true]);

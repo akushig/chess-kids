@@ -1,0 +1,10 @@
+Use case: stylized-concept
+Asset type: opaque portrait mobile-game lobby background for Korean children age 5–10.
+Canvas: 2:3 portrait, 1024x1536 pixels, fully opaque.
+A bright, cheerful mobile-game lobby background illustration in polished 3D-cartoon game style (like a premium casual mobile game key art, soft global illumination, saturated but friendly colours).
+Scene: a magical chess kingdom on a sunny day.
+Upper area: clear sky blue gradient with a few fluffy clouds and small sparkles. Leave the top 12% simple sky for a status bar.
+Middle: a friendly floating island / green hills with a cute castle whose towers look like chess rooks, colourful flags, a winding checkerboard path (cream and caramel squares) leading toward the viewer.
+Centre-left: an adorable, chunky white knight chess piece mascot with big shiny eyes and a tiny red cape, standing proudly, plus a small black pawn buddy waving. Keep both mascots and all important objects above the bottom 40%.
+Bottom third: soft rolling meadow and checkerboard plaza fading into a gentle, low-detail area so UI buttons can sit on top. Keep the entire bottom 40% calm, with no important objects.
+Constraints: NO text, NO letters, NO logos, NO UI elements, NO frames.

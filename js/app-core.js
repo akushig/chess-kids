@@ -59,19 +59,91 @@ function showGameToast(html, key = '', repeat = false, sticky = false) {
   if (!sticky && !toast.querySelector('.game-toast-content button')) gameToastTimer = setTimeout(()=>{hideGameToast();gameToastKey='';}, 6500);
 }
 function renderGameScreen(id, html) {
-  const screen = document.getElementById(id), existing = screen.querySelector('.game-screen');
-  const previous = existing?.dataset?.session === String(gameLayoutSession) ? existing : null;
-  const scrollY = window.scrollY || 0;
-  const height = previous ? Math.max(previous.getBoundingClientRect().height, (window.innerHeight || 0) + scrollY) : 0;
+  const screen = document.getElementById(id);
+  // The game shell never scrolls: the board fills whatever height the other fixed rows leave.
   screen.innerHTML = html.replace('screen-wrap', 'screen-wrap game-screen');
   const wrap = screen.querySelector('.game-screen');
-  if (wrap) wrap.dataset.session = String(gameLayoutSession);
-  if (wrap && height) wrap.style.minHeight = height + 'px';
+  if (wrap) { wrap.dataset.session = String(gameLayoutSession); placeBoardStage(wrap); }
   const notice = ({mission: state.missionNotice, puzzle: state.puzzleNotice, collector: state.cl?.notice, bomb: state.bm?.notice, defense: state.df?.notice, survival: state.sv?.notice})[state.activeKind];
   if (notice) showGameToast(notice, state.activeKind + '|' + notice);
   else if (state.activeKind !== 'play') { hideGameToast(); gameToastKey = ''; }
-  if (previous && window.scrollTo) window.scrollTo({top: scrollY, behavior: 'instant'});
 }
+// Put the main board in a stage that sizes it to the free space (width and height), so the whole game fits one screen.
+// The size is decided once per screen, kind of play and screen size, and then kept, so hints, check help or results never move the board.
+// Rows under the board share one area; when they no longer fit (a finished game), that area rises over the board as a panel.
+let boardStageMemo = null;
+const boardStageSizes = new Map();
+function placeBoardStage(wrap) {
+  const board = wrap.querySelector('.chess-board');
+  if (!board || board.closest('.board-stage')) return;
+  let host = board;
+  while (host.parentElement && host.parentElement !== wrap) host = host.parentElement;
+  if (host.parentElement !== wrap) return;
+  const stage = document.createElement('div');
+  stage.className = 'board-stage';
+  host.replaceWith(stage); stage.appendChild(host);
+  if (host !== board) host.classList.add('board-stage-host');
+  const rest = [];
+  for (let n = stage.nextSibling; n; n = n.nextSibling) rest.push(n);
+  if (rest.length) {
+    const below = document.createElement('div'); below.className = 'game-below'; rest.forEach(n => below.appendChild(n)); stage.after(below);
+    // Help chips come and go during a game; they live in one rail whose height is always reserved on the play screen.
+    const chips = [...below.children].filter(n => n.classList.contains('play-chip'));
+    if (chips.length || wrap.parentElement?.id === 'screen-play') {
+      const rail = document.createElement('div'); rail.className = 'chip-rail'; rail.setAttribute('role', 'group'); rail.setAttribute('aria-label', '도움 버튼');
+      chips.forEach(n => rail.appendChild(n)); below.prepend(rail);
+    }
+    if (below.querySelector('.play-rematch-summary, .play-finish-actions, [onclick^="playRematch"]')) {
+      const handle = document.createElement('button'); handle.type = 'button'; handle.className = 'below-handle'; handle.textContent = '판 보기 ▾'; handle.hidden = true;
+      handle.setAttribute('aria-expanded', 'true');
+      handle.onclick = () => { const c = below.classList.toggle('collapsed'); handle.textContent = c ? '결과 보기 ▴' : '판 보기 ▾'; handle.setAttribute('aria-expanded', String(!c)); };
+      below.prepend(handle);
+    }
+  }
+  sizeBoardStage(wrap);
+}
+function sizeBoardStage(wrap) {
+  const stage = wrap && wrap.querySelector(':scope > .board-stage');
+  if (!stage || typeof stage.getBoundingClientRect !== 'function') return;
+  const host = stage.firstElementChild, below = wrap.querySelector(':scope > .game-below');
+  if (!wrap.getClientRects().length) { if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => sizeBoardStage(wrap)); return; }
+  // Re-measure for a new board, a new screen size, or a different set of rows above the board (e.g. computer → together).
+  const above = []; for (let n = stage.previousElementSibling; n; n = n.previousElementSibling) above.push(n.className.split(' ')[0]);
+  const kind = state.activeKind === 'play' ? ['play', state.play?.mode || '', state.play?.content?.type || '', state.play?.preset ? 'preset' : ''].join(':') : state.activeKind || '';
+  const key = [wrap.parentElement?.id, kind, window.innerWidth, window.innerHeight, above.join(',')].join('|');
+  // One remembered size per screen, kind of play and layout, so a reconnect, rematch or resume keeps the same board.
+  if (!boardStageMemo || boardStageMemo.key !== key) boardStageMemo = boardStageSizes.get(key) || null;
+  if (!boardStageMemo || boardStageMemo.key !== key) {
+    // Measure the free space with the board taken out and the rows below at their natural height.
+    // Rows that only show for a moment (a finished game's result) are left out of the measurement.
+    // Two-device play swaps its connection row (faces ↔ reconnect); one row of height is reserved for it instead.
+    const passing = below ? [...below.querySelectorAll(':scope > .below-handle, :scope > .play-rematch-summary, :scope > .text-button, :scope > .net-auto-line, :scope > .net-fix, :scope > .net-emoji-row')] : [];
+    const reserve = wrap.classList.contains('play-net') ? 56 : 0;
+    passing.forEach(n => { n.dataset.wasDisplay = n.style.display; n.style.display = 'none'; });
+    host.style.display = 'none'; stage.style.flex = '1 1 0'; stage.style.height = '';
+    if (below) below.style.flex = '0 0 auto';
+    const r = stage.getBoundingClientRect(), w = Math.floor(r.width), h = Math.floor(r.height) - reserve;
+    host.style.display = ''; if (below) below.style.flex = '';
+    passing.forEach(n => { n.style.display = n.dataset.wasDisplay || ''; delete n.dataset.wasDisplay; });
+    // Without a chip rail, leave room for one help row (about 50px) when height is the limit, unless that would make the board small.
+    let side = Math.min(w, h, 560);
+    if (!wrap.querySelector('.chip-rail') && h - side < 50) side = Math.max(Math.min(w, h - 50), Math.min(w, h, 240));
+    boardStageMemo = { key, side: Math.max(120, side) };
+    boardStageSizes.set(key, boardStageMemo);
+    if (boardStageSizes.size > 24) boardStageSizes.delete(boardStageSizes.keys().next().value);
+  }
+  const side = boardStageMemo.side;
+  stage.style.flex = '0 0 auto'; stage.style.height = side + 'px';
+  host.style.width = side + 'px'; host.style.maxWidth = 'none';
+  if (below) {
+    below.classList.remove('raised');
+    const handle = below.querySelector(':scope > .below-handle'); if (handle) handle.hidden = true;
+    // Only a finished game's result rises over the board; during a game extra rows scroll inside their own area.
+    const over = below.querySelector('.play-rematch-summary, .play-finish-actions, [onclick^="playRematch"]');
+    if (over && below.scrollHeight > below.clientHeight + 2) { below.classList.add('raised'); if (handle) handle.hidden = false; }
+  }
+}
+if (typeof window.addEventListener === 'function') window.addEventListener('resize', () => { boardStageMemo = null; boardStageSizes.clear(); document.querySelectorAll('.screen.active > .game-screen').forEach(sizeBoardStage); });
 function laterInScreen(callback,delay) { const epoch=screenEpoch; return setTimeout(()=>{if(epoch===screenEpoch)callback();},delay); }
 function cancelActivityCallbacks() { cancelRoyalAnimations(); closeActivityDialog(false); if(typeof playCloseDialog==='function')playCloseDialog(false);hideGameToast(); gameToastKey=''; screenEpoch++; state.animating=false; document.querySelectorAll('.hint-arrow,.hint-path-overlay,.clear-overlay').forEach(el=>el.remove()); }
 function showScreen(name) {
