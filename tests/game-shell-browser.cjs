@@ -62,6 +62,13 @@ async function piecesInside(page){
    const sheet=await page.locator('.play-variants').evaluate(el=>({pos:getComputedStyle(el).position,open:el.open}));
    assert.deepEqual(sheet,{pos:'fixed',open:true},'disclosure opens as a sheet');
    await page.mouse.click(Math.round(width/2),8);
+   // Every row inside a sheet has an opaque background (the castling note used to show the page through it).
+   await page.locator('#play-board-settings>summary').click();
+   const clear=await page.evaluate(()=>[...document.querySelectorAll('#play-board-settings > :not(summary)')].filter(e=>/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)).map(e=>e.className));
+   assert.deepEqual(clear,[],`${width}x${height} sheet rows are opaque`);
+   const sheetBox=await page.locator('#play-board-settings').boundingBox();
+   assert.ok(sheetBox.y+sheetBox.height<=height+1,`${width}x${height} sheet stays on screen`);
+   await page.locator('#play-board-settings>summary').click();
    assert.equal(await page.locator('.play-variants').evaluate(el=>el.open),false,'backdrop closes the sheet');
    // Saved-game cards on top of the play setup still fit (the screen compacts itself instead of scrolling).
    await page.evaluate(async()=>{requestNewActivity('play',playStart);await new Promise(r=>setTimeout(r,150));playClick(6,4);playClick(4,4);await new Promise(r=>setTimeout(r,300));saveActiveSession();leaveActivity();
@@ -82,13 +89,18 @@ async function piecesInside(page){
    await page.evaluate(()=>goReward());
    const target=await page.evaluate(()=>SKIN_ORDER.find(n=>n!==currentSkin&&isSkinUnlocked(n)&&workshopSkinVisible(n)));
    await page.evaluate(n=>rewardPickSkin(n),target);
-   assert.equal(await page.evaluate(()=>currentSkin),target,'records card changes the skin');
+   assert.equal(await page.locator('#skin-detail-overlay .detail-piece').count(),12,'records card opens a large preview first');
+   assert.notEqual(await page.evaluate(()=>currentSkin),target,'preview alone does not change the skin');
+   const piece=await page.locator('#skin-detail-overlay .detail-piece').first().boundingBox();
+   assert.ok(piece.width>=Math.min(70,width/6),`${width}x${height} preview pieces are large (${piece.width})`);
+   await page.getByRole('button',{name:'이 말 입기',exact:true}).click();
+   assert.equal(await page.evaluate(()=>[currentSkin,state.screen].join()),target+',reward','equip from the preview keeps the records screen');
    await page.evaluate(()=>{setSkin('royal');hideGameToast();});
    if(width===375)for(const [name,code] of [['home','showScreen("home");renderHome()'],['workshop','goWorkshop("skin")'],['play','playStart();state.play.mode="friend";renderPlay()']]){await page.evaluate(code);await page.waitForTimeout(150);await page.screenshot({path:`${output}/${name}-375.png`,animations:'disabled'});}
    await context.close();
   }
   assert.deepEqual(errors,[],'no browser errors');
   fs.writeFileSync(`${output}/results.json`,JSON.stringify({checks,errors},null,2));
-  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, turned pieces visible, sheets close, saved cards fit, knight board, skin pick.`);
+  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, turned pieces visible, sheets close, saved cards fit, knight board, skin preview.`);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

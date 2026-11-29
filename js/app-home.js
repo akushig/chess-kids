@@ -82,52 +82,48 @@ function openSkinSelector() {
 }
 
 // ===== 스킨 상세보기 모달 =====
+// 카드를 누르면 먼저 크게 미리 본다: 지금 고른 판 색 위에 백·흑 12종을 놓고, '이 말 입기'를 눌러야 바뀐다.
 function openSkinDetail(name, fromWorkshop = false) {
   if (!workshopSkinVisible(name)) return;
-  closeSkinSelector();
-  const meta = SKIN_META[name];
-  const isActive = currentSkin === name;
-  const unlocked = isSkinUnlocked(name);
-  const required = SKIN_UNLOCK[name] || 0;
-  const allStars = getAllStars();
+  closeActivityDialog(false);
+  const meta = SKIN_META[name], isActive = currentSkin === name, unlocked = isSkinUnlocked(name);
+  const required = SKIN_UNLOCK[name] || 0, allStars = getAllStars();
+  const d = typeof workshopData === 'function' ? workshopData() : {};
+  const board = (typeof WORKSHOP_BOARDS !== 'undefined' && (WORKSHOP_BOARDS.find(x => x.id === d.board && workshopBoardOpen(x)) || WORKSHOP_BOARDS[0])) || { light: '#F5DEB3', dark: '#C4944A', border: '#8B6914' };
   const pieces = ['wK','wQ','wR','wB','wN','wP','bK','bQ','bR','bB','bN','bP'];
-  const pieceNames = {wK:t('pieceKing'),wQ:t('pieceQueen'),wR:t('pieceRook'),wB:t('pieceBishop'),wN:t('pieceKnight'),wP:t('piecePawn'),
-    bK:t('pieceKing'),bQ:t('pieceQueen'),bR:t('pieceRook'),bB:t('pieceBishop'),bN:t('pieceKnight'),bP:t('piecePawn')};
-
-  const grid = pieces.map(p => `
-    <div class="detail-piece">
-      <div class="detail-piece-svg">${getPieceSVGForSkin(name, p, 52)}</div>
-      <div class="detail-piece-label">${p[0]==='w'?'⬜':'⬛'} ${pieceNames[p]}</div>
-    </div>
-  `).join('');
-
+  const names = { K: t('pieceKing'), Q: t('pieceQueen'), R: t('pieceRook'), B: t('pieceBishop'), N: t('pieceKnight'), P: t('piecePawn') };
+  const grid = pieces.map((p, i) => `<div class="detail-piece" style="background:${(Math.floor(i / 4) + i % 4) % 2 ? board.dark : board.light}"><div class="detail-piece-svg">${getPieceSVGForSkin(name, p, 96)}</div><div class="detail-piece-label">${p[0] === 'w' ? '흰' : '검은'} ${names[p[1]]}</div></div>`).join('');
   let actionBtn;
   if (!unlocked) {
     const pct = Math.min(100, Math.round(allStars / required * 100));
-    actionBtn = `<div class="detail-lock-info">
-      <div class="detail-lock-icon">🔒</div>
-      <div class="detail-lock-text">${t('skinUnlockAt').replace('{n}', required)}</div>
-      <div class="skin-progress-wrap" style="width:80%;margin:6px auto 0">
-        <div class="skin-progress-bar" style="height:6px"><div class="skin-progress-fill" style="width:${pct}%"></div></div>
-        <div class="skin-progress-text" style="font-size:0.72rem">⭐ ${allStars} / ${required}</div>
-      </div>
-    </div>`;
+    actionBtn = `<div class="detail-lock-info"><div class="detail-lock-icon">🔒</div><div class="detail-lock-text">${t('skinUnlockAt').replace('{n}', required)}</div><div class="skin-progress-wrap"><div class="skin-progress-bar"><div class="skin-progress-fill" style="width:${pct}%"></div></div><div class="skin-progress-text">⭐ ${allStars} / ${required}</div></div></div>`;
   } else if (isActive) {
-    actionBtn = `<div class="skin-badge skin-badge-active" style="font-size:16px;padding:8px 20px">${t('skinCurrent')}</div>`;
+    actionBtn = `<div class="detail-now">✓ 지금 이 말을 쓰고 있어요</div>`;
   } else {
-    actionBtn = `<button class="detail-equip-btn" onclick="selectSkin('${name}')">${t('skinEquip')}</button>`;
+    actionBtn = `<button class="action-btn orange detail-equip-btn" onclick="skinEquipFromDetail('${name}')">이 말 입기</button>`;
   }
-
-  showActivityDialog(t(meta.nameKey),`${SPRITE_SKINS[name]?'<p>백·흑 킹·퀸·룩·비숍·나이트·폰 12종을 모두 살펴보세요.</p>':''}<div class="detail-grid">${grid}</div><div class="detail-action">${actionBtn}</div>`,[fromWorkshop?{label:'공방으로 돌아가기',action:()=>{}}:{label:'다른 꾸미기 보기',action:openSkinSelector}],'skin-detail-overlay');
+  showActivityDialog(t(meta.nameKey), `<p class="detail-sub">${meta.styleLabel || '무료 · 모션 포함'} · 미리보기예요. 아직 바뀌지 않았어요.</p><div class="detail-grid skin-board-preview" style="border-color:${board.border}">${grid}</div><div class="detail-action">${actionBtn}</div>`,
+    [fromWorkshop ? { label: '공방으로 돌아가기', action: () => {} } : { label: '닫기', action: () => {} }], 'skin-detail-overlay');
+}
+// 미리보기에서 입으면 창을 닫고, 보던 화면(기록·공방·홈)을 그 자리에서 새로 그린다.
+function skinEquipFromDetail(name) {
+  if (!isSkinUnlocked(name) || !workshopSkinVisible(name)) return;
+  setSkin(name); closeActivityDialog(false); refreshAfterSkin();
+  showGameToast(`${t(SKIN_META[name].nameKey)} 말을 입었어요!`);
+}
+function refreshAfterSkin() {
+  if (state.screen === 'reward') {
+    const left = document.querySelector('#screen-reward .roadmap-list')?.scrollLeft || 0;
+    goReward(); const next = document.querySelector('#screen-reward .roadmap-list'); if (next) next.scrollLeft = left;
+  } else if (state.screen === 'workshop') renderWorkshop();
+  else if (state.screen === 'home') renderHome();
 }
 
-function closeSkinDetail(){closeActivityDialog();openSkinSelector();}
+function closeSkinDetail(){closeActivityDialog();}
 
 function selectSkin(name) {
-  setSkin(name);
-  closeSkinDetail();
-  closeSkinSelector();
-  renderHome();
+  if (!isSkinUnlocked(name)) return;
+  setSkin(name); closeActivityDialog(false); refreshAfterSkin();
 }
 
 function closeSkinSelector(){closeActivityDialog();}

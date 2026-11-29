@@ -709,3 +709,79 @@ details.kt-settings[open] > :not(summary) { margin:0 !important; padding:12px 14
 .fit-2 .play-saved-row:has(> :nth-child(2)) .net-saved-card .choice-text > span { font-size:.68rem; line-height:1.25; }
 .fit-3 .play-setup > .play-section-title:not(.play-difficulty-heading) { display:none !important; }
 .reward-screen .roadmap-name { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+
+/* ---------- 앱 틀을 화면에 고정 (업데이트 직후 높이 계산이 어긋나 하단이 잘리던 문제) ---------- */
+#app { position:fixed; inset:0; height:auto; width:auto; }
+/* 시트 안 모든 줄은 불투명한 크림색 바탕 */
+details.setup-disclosure[open] > :not(summary), details.game-options[open] > :not(summary), details.kt-settings[open] > :not(summary) {
+  background:var(--g-cream) !important; box-shadow:none !important; border-radius:0 !important; border-top:0 !important; border-bottom:0 !important;
+  border-left:3px solid var(--g-line) !important; border-right:3px solid var(--g-line) !important; max-width:none !important; width:auto !important;
+}
+details.setup-disclosure[open] > .play-board-note { color:var(--g-ink-2); font-size:.82rem; line-height:1.45; }
+
+/* ---------- 스킨 미리보기 창: 판 위에 12종을 크게 ---------- */
+#skin-detail-overlay .activity-dialog { width:min(100vw - 20px, 520px) !important; max-width:none !important; }
+.detail-sub { margin:0 0 8px; font-size:.82rem; color:var(--g-ink-2); text-align:center; }
+.skin-board-preview { display:grid !important; grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:0 !important; border:5px solid; border-radius:14px; overflow:hidden; box-shadow:0 4px 0 var(--g-line); }
+.skin-board-preview .detail-piece { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; aspect-ratio:1; padding:0; margin:0; border:0; border-radius:0; background-clip:padding-box; }
+.skin-board-preview .detail-piece-svg { width:84%; height:84%; display:grid; place-items:center; }
+.skin-board-preview .detail-piece-svg svg { width:100%; height:100%; filter:drop-shadow(0 3px 2px rgba(20,20,40,.28)); }
+.skin-board-preview .detail-piece-label { position:absolute; left:3px; bottom:3px; padding:0 5px; border-radius:6px; background:#1f2a5ccc; color:#fff; font-size:.62rem; font-weight:800; line-height:1.5; }
+.detail-action { display:flex; justify-content:center; margin-top:12px; }
+.detail-action .detail-equip-btn { width:100%; min-height:56px; font-size:1.3rem; }
+.detail-now { width:100%; padding:12px; text-align:center; border:3px solid var(--g-line); border-radius:16px; background:#e6f9ea; font-family:var(--g-font); font-size:1.1rem; color:var(--g-green-d); }
+
+/* ---------- 공방: 위쪽 미리보기 판을 크게 ---------- */
+@media (orientation:portrait) {
+  .workshop-screen .workshop-preview { flex-direction:column; align-items:stretch; gap:8px; padding:10px; }
+  .workshop-screen .workshop-preview-open { align-self:center; width:min(100%, 30dvh); display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .workshop-screen .workshop-board { width:100%; border-width:5px; border-radius:14px; }
+  .workshop-screen .workshop-board span svg { width:90%; height:90%; }
+  .workshop-screen .workshop-preview-caption { font-size:.74rem; font-weight:800; }
+  .workshop-screen .workshop-tag { flex-wrap:nowrap; justify-content:center; gap:6px; }
+  .workshop-screen .workshop-tag strong { flex:0 1 auto; font-size:1.05rem; }
+  .workshop-screen .workshop-tag .workshop-effect-btn { flex:0 0 auto; padding:2px 10px; font-size:.78rem; }
+  .workshop-screen .workshop-title-badge { white-space:nowrap; }
+  .workshop-screen.fit-1 .workshop-preview-open { width:min(100%, 25dvh); }
+  .workshop-screen.fit-2 .workshop-preview-open { width:min(100%, 20dvh); }
+  .workshop-screen.fit-2 .workshop-title-badge { display:none; }
+}
+@media (orientation:portrait) {
+  .workshop-screen .workshop-tag { flex-wrap:wrap; }
+  .workshop-screen .workshop-tag strong { flex:0 1 auto; white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }
+}
+.skin-board-preview .detail-piece-svg { background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; padding:0 !important; }
+#skin-detail-overlay .activity-dialog-actions .action-btn { background:#fff !important; color:var(--g-ink) !important; text-shadow:none !important; box-shadow:inset 0 -4px 0 #dde4f6, 0 4px 0 var(--g-line) !important; outline:none; }
+details.setup-disclosure[open] > :not(summary), details.game-options[open] > :not(summary), details.kt-settings[open] > :not(summary) { padding:12px 14px !important; }
+details.setup-disclosure[open] > :last-child, details.game-options[open] > :last-child, details.kt-settings[open] > :last-child { padding-bottom:calc(20px + env(safe-area-inset-bottom)) !important; }
+
+/* ---------- 전체 점검 다듬기 ---------- */
+/* 입력칸·선택칸도 게임 톤 */
+.screen-wrap input[type=text], .screen-wrap input:not([type]), .screen-wrap select, .content-form input, .content-form select {
+  min-height:48px; padding:6px 12px; border:3px solid var(--g-line); border-radius:14px; background:#fff; color:var(--g-ink);
+  font-family:var(--g-font); font-size:1.05rem; box-shadow:inset 0 -3px 0 #e4e9f7;
+}
+.content-form label { font-family:var(--g-font); font-weight:400; font-size:1rem; color:var(--g-ink); display:flex; flex-direction:column; gap:4px; }
+.content-form { display:flex; flex-direction:column; gap:8px; padding:10px 12px; border:3px solid var(--g-line); border-radius:var(--g-radius); background:var(--g-paper); box-shadow:0 4px 0 var(--g-line); }
+/* 대국·미션: 조작 버튼은 화면 아래(엄지 자리)로, 보드는 위에 고정 */
+.game-below > :is(.mission-actions, .kt-actions, .lesson-actions):first-of-type { margin-top:auto; }
+/* 비어 있는 잡은 말 줄·안내 줄은 띠로 보이지 않게 */
+.game-screen .captured-pieces:empty { background:transparent !important; border-color:transparent !important; box-shadow:none !important; }
+.game-screen .mission-speech:empty { background:transparent !important; border-color:transparent !important; box-shadow:none !important; }
+/* 모험 지도 말 그림을 카드 크기에 맞게 */
+.world-grid .world-card svg { width:clamp(48px, 13dvh, 96px); height:clamp(48px, 13dvh, 96px); max-height:none; }
+.world-grid .world-card { gap:4px; }
+.world-grid .world-card .world-name, .world-grid .world-card strong { font-family:var(--g-font); font-weight:400; font-size:1.25rem; }
+/* 홈: 하던 놀이 모두 보기 = 작은 칩 */
+.game-lobby .home-saved-all { align-self:flex-end; display:inline-flex; align-items:center; min-height:44px; margin:-4px 2px -2px; padding:2px 14px; border:2px solid var(--g-line); border-radius:999px; background:#fff; box-shadow:0 2px 0 var(--g-line); font-family:var(--g-font); font-weight:400; font-size:.9rem; text-decoration:none; color:var(--g-ink); }
+/* 모험 단계 지도: 8단계가 남는 높이를 나눠 가짐 (작은 화면에서 연결선은 숨김) */
+.screen-wrap > .stage-map { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; justify-content:space-between; gap:0; width:100%; max-width:none; }
+.stage-map .stage-row { flex:0 1 auto; min-height:0; display:flex; align-items:center; gap:10px; }
+.stage-map .stage-label { font-size:.86rem; padding:6px 12px; border:2px solid var(--g-line); border-radius:14px; background:#fff; box-shadow:0 2px 0 var(--g-line); color:var(--g-ink); line-height:1.3; }
+.stage-map .stage-node { border:3px solid var(--g-line) !important; box-shadow:0 3px 0 var(--g-line) !important; }
+.stage-map .stage-connector { flex:1 1 4px; min-height:2px; }
+@media (max-height:760px) {
+  .stage-map .stage-connector { display:none; }
+  .stage-map .stage-node { width:46px !important; height:46px !important; min-width:46px; }
+  .stage-map .stage-label { font-size:.8rem; padding:4px 10px; }
+}

@@ -764,12 +764,12 @@ function goReward() {
       <div class="roadmap-item ${unlocked ? 'unlocked' : 'locked'} ${isActive ? 'active' : ''}">
         <div class="roadmap-star-req">${req === 0 ? '🎁' : '⭐ ' + req}</div>
         <div class="roadmap-connector"><div class="roadmap-line"></div><div class="roadmap-dot ${unlocked ? 'dot-unlocked' : ''}"></div></div>
-        <button type="button" class="roadmap-card ${unlocked ? '' : 'roadmap-card-locked'}" aria-pressed="${isActive}" aria-label="${t(meta.nameKey)} · ${isActive ? '사용 중' : unlocked ? '눌러서 입기' : '잠김'}" onclick="rewardPickSkin('${name}')">
+        <button type="button" class="roadmap-card ${unlocked ? '' : 'roadmap-card-locked'}" aria-pressed="${isActive}" aria-label="${t(meta.nameKey)} · ${isActive ? '사용 중' : unlocked ? '눌러서 미리 보기' : '잠김'}" onclick="rewardPickSkin('${name}')">
           <div class="roadmap-preview ${unlocked ? '' : 'skin-blur'}">${preview}</div>
           <div class="roadmap-info">
             <div class="roadmap-name">${t(meta.nameKey)}</div>
             ${unlocked
-              ? `<div class="roadmap-status unlocked">${isActive ? '✓ 사용 중' : '눌러서 입기'}</div>`
+              ? `<div class="roadmap-status unlocked">${isActive ? '✓ 사용 중' : '눌러서 미리 보기'}</div>`
               : `<div class="roadmap-progress-bar"><div class="roadmap-progress-fill" style="width:${pct}%"></div></div>
                  <div class="roadmap-status locked">⭐ ${allStars}/${req}</div>`
             }
@@ -796,14 +796,10 @@ function goReward() {
   `;
 }
 
-// 기록 화면의 스킨 카드: 열린 스킨은 눌러서 바로 입고, 잠긴 스킨은 자세히 본다. 보던 쪽은 그대로 둔다.
+// 기록 화면의 스킨 카드: 누르면 크게 미리 보고, 미리보기 창의 '이 말 입기'로 바꾼다.
 function rewardPickSkin(name) {
   if (!workshopSkinVisible(name)) return;
-  if (!isSkinUnlocked(name)) { openSkinDetail(name); return; }
-  const list = document.querySelector('#screen-reward .roadmap-list'), left = list ? list.scrollLeft : 0;
-  setSkin(name); goReward();
-  const next = document.querySelector('#screen-reward .roadmap-list'); if (next) next.scrollLeft = left;
-  showGameToast(`${t(SKIN_META[name].nameKey)} 말로 바꿨어요. 이제 모든 판에 이 말이 나와요.`);
+  openSkinDetail(name);
 }
 
 function playRescues(game=state.game) {
