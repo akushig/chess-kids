@@ -252,28 +252,6 @@ h1, h2, h3, .screen-header h2, .menu-title, .choice-text strong, .study-card str
 .pager-dots button[aria-current=true] { width:28px; border-radius:8px; background:var(--g-yellow); }
 @media (min-width:700px) { .h-pager { --cols:3; } }
 
-/* ---------- 아래에서 올라오는 시트 (더 보기 패널) ----------
-   열린 details 자체가 화면 아래에 붙는 시트가 된다. ::before는 화면 전체를 덮는 어두운 배경(누르면 닫힘). */
-details.setup-disclosure[open], details.game-options[open] {
-  position:fixed; z-index:1200; left:0; right:0; bottom:0; margin:0 auto !important; width:min(100% - 16px, 620px); max-width:none !important;
-  max-height:min(80dvh, 640px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
-  padding:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important;
-  animation:sheetUp .22s ease-out;
-}
-details.setup-disclosure[open]::before, details.game-options[open]::before { content:''; position:fixed; inset:0; z-index:-1; background:#0f173a8c; }
-details.setup-disclosure[open] > summary, details.game-options[open] > summary {
-  position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:54px; margin:0; padding:10px 16px;
-  background:var(--g-yellow); color:var(--g-ink); border:3px solid var(--g-line); border-radius:22px 22px 0 0; font-family:var(--g-font); font-weight:400; font-size:1.15rem;
-}
-details.setup-disclosure[open] > summary small, details.game-options[open] > summary small { display:none; }
-details.setup-disclosure[open] > summary::after, details.game-options[open] > summary::after { content:'✕' !important; display:grid !important; place-items:center; width:34px; height:34px; border-radius:50%; background:#fff; border:2px solid var(--g-line); font-size:1rem; color:var(--g-ink); }
-details.setup-disclosure[open] > :not(summary), details.game-options[open] > :not(summary) {
-  margin:0 !important; padding:12px 14px; background:var(--g-cream); border-left:3px solid var(--g-line); border-right:3px solid var(--g-line); max-width:none; width:auto;
-}
-details.setup-disclosure[open] > :last-child, details.game-options[open] > :last-child { padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
-@keyframes sheetUp { from { transform:translateY(40px); opacity:.4; } to { transform:none; opacity:1; } }
-.reduced-motion details[open] { animation:none !important; }
-
 /* ---------- 대전 설정 ---------- */
 .play-setup-screen .play-setup { display:flex; flex-direction:column; gap:8px; padding:10px 12px 12px; }
 .play-setup-screen .play-section-title { font-family:var(--g-font); font-weight:400; font-size:1.05rem; margin:0; display:flex; align-items:center; gap:8px; }
@@ -302,9 +280,9 @@ details.setup-disclosure[open] > :last-child, details.game-options[open] > :last
 .play-setup-screen .play-recommend { min-height:44px; font-size:.95rem; }
 .play-setup-screen .play-entry-note { display:none; }
 .play-more-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-.play-more-row > details:not([open]) > summary { flex-direction:column; align-items:flex-start; justify-content:center; gap:0; line-height:1.2; }
-.play-more-row > details:not([open]) > summary small { text-align:left; flex:none; font-size:.7rem; }
-.play-more-row > details:not([open]) > summary::after { display:none; }
+.play-more-row > details > summary { flex-direction:column; align-items:flex-start; justify-content:center; gap:0; line-height:1.2; }
+.play-more-row > details > summary small { text-align:left; flex:none; font-size:.7rem; }
+.play-more-row > details > summary::after { display:none; }
 .play-more-row > details { padding:0 12px; }
 
 /* ---------- 게임 화면 ---------- */
@@ -660,14 +638,6 @@ details.setup-disclosure[open] > :last-child, details.game-options[open] > :last
 /* ---------- 보드 크기를 잴 때는 잠깐 열린 패널·힌트를 빼고 잰다 ---------- */
 .game-screen.board-measuring .game-below details[open] > :not(summary),
 .game-screen.board-measuring .kt-hint-panel { display:none !important; }
-/* 나이트 투어 게임 설정도 아래 시트로 */
-details.kt-settings[open] {
-  position:fixed !important; z-index:1200; left:0; right:0; bottom:0; margin:0 auto !important; width:min(100% - 16px, 620px) !important; max-width:none !important;
-  max-height:min(80dvh, 640px); overflow-y:auto; overscroll-behavior:contain; padding:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; animation:sheetUp .22s ease-out;
-}
-details.kt-settings[open]::before { content:''; position:fixed; inset:0; z-index:-1; background:#0f173a8c; }
-details.kt-settings[open] > summary { position:sticky; top:0; z-index:2; min-height:54px; padding:10px 16px; background:var(--g-yellow); color:var(--g-ink); border:3px solid var(--g-line); border-radius:22px 22px 0 0; font-family:var(--g-font); font-weight:400; font-size:1.15rem; }
-details.kt-settings[open] > :not(summary) { margin:0 !important; padding:12px 14px calc(20px + env(safe-area-inset-bottom)); background:var(--g-cream); border-left:3px solid var(--g-line); border-right:3px solid var(--g-line); }
 .game-screen .kt-settings { background:#fff; border:3px solid var(--g-line); border-radius:16px; box-shadow:0 3px 0 var(--g-line); }
 .game-screen .kt-settings > summary { min-height:44px; font-family:var(--g-font); font-weight:400; color:var(--g-ink); }
 /* 움직일 수 있는 칸: 더 잘 보이는 노란 점 */
@@ -712,12 +682,6 @@ details.kt-settings[open] > :not(summary) { margin:0 !important; padding:12px 14
 
 /* ---------- 앱 틀을 화면에 고정 (업데이트 직후 높이 계산이 어긋나 하단이 잘리던 문제) ---------- */
 #app { position:fixed; inset:0; height:auto; width:auto; }
-/* 시트 안 모든 줄은 불투명한 크림색 바탕 */
-details.setup-disclosure[open] > :not(summary), details.game-options[open] > :not(summary), details.kt-settings[open] > :not(summary) {
-  background:var(--g-cream) !important; box-shadow:none !important; border-radius:0 !important; border-top:0 !important; border-bottom:0 !important;
-  border-left:3px solid var(--g-line) !important; border-right:3px solid var(--g-line) !important; max-width:none !important; width:auto !important;
-}
-details.setup-disclosure[open] > .play-board-note { color:var(--g-ink-2); font-size:.82rem; line-height:1.45; }
 
 /* ---------- 스킨 미리보기 창: 판 위에 12종을 크게 ---------- */
 #skin-detail-overlay .activity-dialog { width:min(100vw - 20px, 520px) !important; max-width:none !important; }
@@ -752,8 +716,6 @@ details.setup-disclosure[open] > .play-board-note { color:var(--g-ink-2); font-s
 }
 .skin-board-preview .detail-piece-svg { background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; padding:0 !important; }
 #skin-detail-overlay .activity-dialog-actions .action-btn { background:#fff !important; color:var(--g-ink) !important; text-shadow:none !important; box-shadow:inset 0 -4px 0 #dde4f6, 0 4px 0 var(--g-line) !important; outline:none; }
-details.setup-disclosure[open] > :not(summary), details.game-options[open] > :not(summary), details.kt-settings[open] > :not(summary) { padding:12px 14px !important; }
-details.setup-disclosure[open] > :last-child, details.game-options[open] > :last-child, details.kt-settings[open] > :last-child { padding-bottom:calc(20px + env(safe-area-inset-bottom)) !important; }
 
 /* ---------- 전체 점검 다듬기 ---------- */
 /* 입력칸·선택칸도 게임 톤 */
@@ -805,3 +767,50 @@ details.setup-disclosure[open] > :last-child, details.game-options[open] > :last
 .workshop-screen.fit-2 .workshop-grid.h-pager { --row:68px; }
 .workshop-screen.fit-2 .workshop-card small { display:none; }
 .reward-screen.fit-1 .roadmap-list.h-pager { --row:60px; }
+
+/* ---------- 더 보기 창 (판 설정·게임 설정 등) ----------
+   열어도 원래 줄(summary)은 제자리에 그대로 두고, 내용(.sheet-body)만 화면 아래 창으로 띄운다 → 뒤 화면이 절대 밀리지 않는다.
+   .sheet-body는 js/app-shell.js가 화면을 그릴 때 미리 만들어 둔다. */
+details.setup-disclosure[open]::before, details.game-options[open]::before, details.kt-settings[open]::before {
+  content:''; position:fixed; inset:0; z-index:1190; background:#0f173a8c; cursor:pointer;
+}
+details.setup-disclosure > .sheet-body, details.game-options > .sheet-body, details.kt-settings > .sheet-body {
+  position:fixed; z-index:1200; left:0; right:0; bottom:0; margin:0 auto; width:min(100% - 16px, 620px); max-width:none;
+  max-height:min(80dvh, 640px); overflow-y:auto; overscroll-behavior:contain; padding:0 0 calc(16px + env(safe-area-inset-bottom));
+  background:var(--g-cream); border:3px solid var(--g-line); border-bottom:0; border-radius:24px 24px 0 0; box-shadow:0 -10px 30px #0f173a55;
+  animation:sheetUp .22s ease-out; text-align:left; cursor:auto;
+}
+.sheet-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:56px; padding:8px 12px 8px 18px; background:var(--g-yellow); border-bottom:3px solid var(--g-line); border-radius:21px 21px 0 0; }
+.sheet-head strong { font-family:var(--g-font); font-weight:400; font-size:1.2rem; color:var(--g-ink); }
+.sheet-close { flex:none; width:44px; height:44px; border-radius:50%; border:2px solid var(--g-line); background:#fff; color:var(--g-ink); font-size:1.1rem; cursor:pointer; }
+.sheet-body > :not(.sheet-head) { margin:12px 14px 0 !important; max-width:none !important; width:auto !important; }
+.sheet-body .play-board-note { color:var(--g-ink-2); font-size:.82rem; line-height:1.45; background:none; padding:0; }
+@keyframes sheetUp { from { transform:translateY(40px); opacity:.4; } to { transform:none; opacity:1; } }
+.reduced-motion .sheet-body { animation:none; }
+/* 열려도 원래 줄의 크기·여백은 그대로 */
+details.setup-disclosure[open], details.game-options[open], details.kt-settings[open] { padding-bottom:0 !important; }
+.setup-disclosure > summary::after, .game-options > summary::after { display:inline-block; width:1.3em; flex:none; text-align:center; }
+
+/* ---------- 상태가 바뀌어도 아무것도 밀리지 않게 ---------- */
+/* 나이트 힌트: 설명은 위 안내 칸에, 아래에는 힌트 종류 버튼만 '게임 설정' 줄 자리에 같은 높이로 */
+.game-below:has(> .kt-hint-panel) { position:relative; }
+.game-below:has(> .kt-hint-panel) > .kt-settings { position:absolute; right:0; bottom:0; width:104px; height:50px; min-height:50px; margin:0; }
+.game-below:has(> .kt-hint-panel) > .kt-settings > summary { min-height:44px; height:44px; padding:0 8px; justify-content:center; font-size:.9rem; white-space:nowrap; overflow:hidden; }
+.game-below:has(> .kt-hint-panel) > .kt-settings > summary small { display:none; }
+.game-below:has(> .kt-hint-panel) > .kt-hint-panel { margin-right:112px; }
+.game-below > .kt-hint-panel { display:flex; align-items:center; height:50px; min-height:50px; padding:2px; margin:0; border:3px solid var(--g-line); border-radius:16px; background:#fff3b0; box-shadow:0 3px 0 var(--g-line); overflow:hidden; }
+.game-below > .kt-hint-panel .kt-hint-message { display:none; }
+.game-below > .kt-hint-panel .kt-hint-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; width:100%; margin:0; }
+.game-below > .kt-hint-panel .kt-hint-tabs button { min-height:40px; border-radius:12px; border:2px solid var(--g-line); background:#fff; font-family:var(--g-font); font-size:.95rem; color:var(--g-ink); }
+.game-below > .kt-hint-panel .kt-hint-tabs button[aria-pressed=true] { background:var(--g-yellow); }
+.game-below > .kt-settings { min-height:50px; }
+/* 버튼 줄 높이는 상황(성공·실패·끝)과 상관없이 같게 */
+.game-below > :is(.mission-actions, .kt-actions, .lesson-actions) { min-height:56px; align-items:stretch; }
+@media (orientation:portrait) and (max-height:700px) {
+  .game-below > :is(.mission-actions, .kt-actions, .lesson-actions) { min-height:50px; }
+}
+.sheet-body .play-board-note { border:0 !important; box-shadow:none !important; border-radius:0 !important; }
+.game-below:has(> .kt-hint-panel) > .kt-hint-panel { width:auto; align-self:stretch; }
+.game-below:has(> .kt-hint-panel) > .kt-settings > summary span { display:none; }
+.game-below:has(> .kt-hint-panel) > .kt-settings > summary { display:flex; align-items:center; }
+details:not([open]) > .sheet-body { display:none !important; }

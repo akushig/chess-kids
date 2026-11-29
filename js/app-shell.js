@@ -57,20 +57,43 @@
   }
   window.enhancePagers = enhancePagers;
   // When a screen still does not fit (e.g. saved-game cards on top), compact it step by step instead of scrolling.
+  // While a screen stays open the compaction only grows, never shrinks back: hidden text never pops back in and pushes things down.
+  let fitMemo = { screen: '', size: '', level: 0 };
   function fitScreen() {
     document.querySelectorAll('.screen.active > .screen-wrap:not(.game-screen), .screen.active > .home-wrap').forEach(el => {
+      const screen = el.parentElement.id, size = innerWidth + 'x' + innerHeight;
+      if (fitMemo.screen !== screen || fitMemo.size !== size) fitMemo = { screen, size, level: 0 };
       el.classList.remove('fit-1', 'fit-2', 'fit-3');
-      for (const level of ['fit-1', 'fit-2', 'fit-3']) {
+      for (let i = 1; i <= fitMemo.level; i++) el.classList.add('fit-' + i);
+      for (let i = fitMemo.level + 1; i <= 3; i++) {
         if (el.scrollHeight <= el.clientHeight + 1) break;
-        el.classList.add(level);
+        el.classList.add('fit-' + i); fitMemo.level = i;
       }
     });
   }
+  // More-panels open as a sheet: the summary row stays where it is; only the contents (wrapped once here) float up.
+  const SHEETS = 'details.setup-disclosure, details.game-options, details.kt-settings';
+  function wrapSheets(root) {
+    (root || document).querySelectorAll(SHEETS).forEach(d => {
+      if (d.querySelector(':scope > .sheet-body')) return;
+      const summary = d.querySelector(':scope > summary'); if (!summary) return;
+      const body = document.createElement('div'); body.className = 'sheet-body'; body.setAttribute('role', 'dialog');
+      const title = (summary.childNodes[0]?.textContent || summary.textContent || '').trim();
+      body.setAttribute('aria-label', title);
+      body.innerHTML = '<div class="sheet-head"><strong></strong><button type="button" class="sheet-close" aria-label="닫기">✕</button></div>';
+      body.querySelector('strong').textContent = title;
+      [...d.childNodes].filter(n => n !== summary).forEach(n => body.appendChild(n));
+      d.appendChild(body);
+      body.querySelector('.sheet-close').addEventListener('click', e => { e.preventDefault(); closeSheet(d); });
+    });
+  }
+  function closeSheet(d) { d.open = false; if (d.classList.contains('kt-settings') && window.state && state.kt) state.kt.settingsOpen = false; }
+  window.wrapSheets = wrapSheets;
   window.fitScreen = fitScreen;
   let queued = false;
   const observer = new MutationObserver(() => {
     if (queued) return; queued = true;
-    requestAnimationFrame(() => { queued = false; fitScreen(); enhancePagers(); });
+    requestAnimationFrame(() => { queued = false; wrapSheets(); fitScreen(); enhancePagers(); });
   });
   function start() {
     const app = document.getElementById('app');
@@ -79,18 +102,17 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.addEventListener('resize', () => { fitScreen(); document.querySelectorAll('.h-pager').forEach(paintDots); });
-  document.addEventListener('toggle', () => requestAnimationFrame(fitScreen), true);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitScreen());
 
   // Disclosure panels open as bottom sheets; tapping the dimmed backdrop closes them.
   document.addEventListener('click', e => {
     const sheet = e.target.closest && e.target.closest('details.setup-disclosure[open],details.game-options[open],details.kt-settings[open]');
-    if (sheet && e.target === sheet) { e.preventDefault(); sheet.open = false; if (sheet.classList.contains('kt-settings') && window.state && state.kt) state.kt.settingsOpen = false; }
+    if (sheet && e.target === sheet) { e.preventDefault(); closeSheet(sheet); }
   });
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    const open = document.querySelector('.screen.active details.setup-disclosure[open],.screen.active details.game-options[open]');
-    if (open) open.open = false;
+    const open = document.querySelector('.screen.active details.setup-disclosure[open],.screen.active details.game-options[open],.screen.active details.kt-settings[open]');
+    if (open) closeSheet(open);
   });
 })();
 

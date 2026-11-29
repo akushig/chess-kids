@@ -291,7 +291,14 @@ function knightGoalPath(kt = state.kt) {
   return path ? { path } : timeout ? { timeout: true } : { path: null };
 }
 
+// 힌트를 켜면 그 설명은 보드 위 고정 안내 칸에 보여 준다(아래에 새 줄이 끼어들어 버튼을 밀지 않게).
+// 갈림길·막힘 같은 경고가 있으면 경고 제목은 그대로 두고 힌트 문장을 아래 줄에 붙인다.
 function ktStatus(kt, analysis) {
+  const base = ktBaseStatus(kt, analysis);
+  if (!kt.hintOpen || !kt.hintMessage || kt.clear) return base;
+  return base.tone === 'calm' ? { tone: 'calm', icon: '💡', title: '힌트', detail: kt.hintMessage } : { ...base, detail: '💡 ' + kt.hintMessage };
+}
+function ktBaseStatus(kt, analysis) {
   if (kt.clear) return { tone: 'success', icon: '✓', title: kt.mode === 'walk' ? '깃발을 찾았어요!' : `${kt.visited}칸을 모두 해냈어요!`, detail: '한 판 더 도전하거나 여기서 마쳐도 좋아요.' };
   if (kt.stuck) return { tone: 'blocked', icon: '↶', title: '더 갈 수 있는 칸이 없어요', detail: '되돌리기로 다른 갈림길을 찾아봐요.' };
   if (analysis && !analysis.safe && !analysis.unknown.length) return { tone: 'blocked', icon: '↶', title: kt.mode === 'tour' || kt.mode === 'puzzle' ? '이 길에서는 완주할 수 없어요' : '이 길에서는 목표에 갈 수 없어요', detail: '되돌려서 다른 길을 선택할 수 있어요.' };

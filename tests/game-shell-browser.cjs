@@ -59,16 +59,23 @@ async function piecesInside(page){
    // Extra panels open as a bottom sheet and close from the dimmed backdrop.
    await page.evaluate(()=>goPlay());
    await page.locator('.play-variants>summary').click();
-   const sheet=await page.locator('.play-variants').evaluate(el=>({pos:getComputedStyle(el).position,open:el.open}));
-   assert.deepEqual(sheet,{pos:'fixed',open:true},'disclosure opens as a sheet');
+   const sheet=await page.locator('.play-variants').evaluate(el=>({pos:getComputedStyle(el.querySelector(':scope > .sheet-body')).position,open:el.open,row:getComputedStyle(el).position}));
+   assert.deepEqual(sheet,{pos:'fixed',open:true,row:'static'},'disclosure contents open as a sheet while its row stays in place');
    await page.mouse.click(Math.round(width/2),8);
    // Every row inside a sheet has an opaque background (the castling note used to show the page through it).
-   await page.locator('#play-board-settings>summary').click();
-   const clear=await page.evaluate(()=>[...document.querySelectorAll('#play-board-settings > :not(summary)')].filter(e=>/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(e).backgroundColor)).map(e=>e.className));
-   assert.deepEqual(clear,[],`${width}x${height} sheet rows are opaque`);
-   const sheetBox=await page.locator('#play-board-settings').boundingBox();
+   // Opening a sheet never moves anything behind it (no text pops in, nothing is pushed down).
+   const layout=()=>page.evaluate(()=>[...document.querySelectorAll('#screen-play .screen-wrap *')].filter(e=>!e.closest('.sheet-body')&&e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return Math.round(r.x)+','+Math.round(r.y)+','+Math.round(r.width)+','+Math.round(r.height);}).join('|'));
+   const beforeOpen=await layout();
+   await page.locator('#play-board-settings>summary').click();await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+   assert.equal(await layout(),beforeOpen,`${width}x${height} opening board settings keeps the screen behind it still`);
+   const body=page.locator('#play-board-settings > .sheet-body');
+   assert.ok(!/rgba\(0, 0, 0, 0\)|transparent/.test(await body.evaluate(e=>getComputedStyle(e).backgroundColor)),`${width}x${height} sheet is opaque`);
+   const sheetBox=await body.boundingBox();
    assert.ok(sheetBox.y+sheetBox.height<=height+1,`${width}x${height} sheet stays on screen`);
-   await page.locator('#play-board-settings>summary').click();
+   await page.locator('#play-board-settings .play-chip').first().click();
+   assert.equal(await page.locator('#play-board-settings').evaluate(el=>el.open),true,'changing a setting keeps the sheet open');
+   await page.locator('#play-board-settings .sheet-close').click();
+   assert.equal(await page.locator('#play-board-settings').evaluate(el=>el.open),false,'the close button closes the sheet');
    assert.equal(await page.locator('.play-variants').evaluate(el=>el.open),false,'backdrop closes the sheet');
    // Saved-game cards on top of the play setup still fit (the screen compacts itself instead of scrolling).
    await page.evaluate(async()=>{requestNewActivity('play',playStart);await new Promise(r=>setTimeout(r,150));playClick(6,4);playClick(4,4);await new Promise(r=>setTimeout(r,300));saveActiveSession();leaveActivity();
@@ -83,7 +90,7 @@ async function piecesInside(page){
    const fullKnight=await page.evaluate(()=>{goKnightTour(2,'tour');return document.querySelector('.screen.active .chess-board').getBoundingClientRect().width;});
    const openKnight=await page.evaluate(()=>{state.kt.settingsOpen=true;boardStageSizes.clear();boardStageMemo=null;renderKnightTour();return document.querySelector('.screen.active .chess-board').getBoundingClientRect().width;});
    assert.ok(Math.abs(fullKnight-openKnight)<1,`${width}x${height} knight board keeps its size with settings open first: ${fullKnight} -> ${openKnight}`);
-   assert.equal(await page.locator('.kt-settings').evaluate(el=>getComputedStyle(el).position),'fixed','knight settings open as a sheet');
+   assert.equal(await page.locator('.kt-settings > .sheet-body').evaluate(el=>getComputedStyle(el).position),'fixed','knight settings open as a sheet');
    await page.evaluate(()=>{state.kt.settingsOpen=false;renderKnightTour();});
    // Sideways lists have big ◀ ▶ buttons that turn pages (children often miss a sideways swipe).
    await page.evaluate(()=>goWorkshop('skin'));await page.waitForTimeout(120);

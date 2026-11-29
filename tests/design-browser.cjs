@@ -69,7 +69,7 @@ fs.mkdirSync(output,{recursive:true});
    assert.equal(await page.locator('#play-board-settings').evaluate(el=>el.open),true,'setting changes keep their panel open');
    assert.equal(await page.evaluate(()=>getPlaySettings().small),true);
    await check('expanded board options');
-   await page.locator('#play-board-settings>summary').click();await page.locator('.play-variants>summary').click();await check('first battle sheet');await page.locator('.play-variants>summary').click();await page.locator('.play-extras>summary').click();await check('all play options');
+   await page.locator('#play-board-settings .sheet-close').click();await page.locator('.play-variants>summary').click();await check('first battle sheet');await page.locator('.play-variants .sheet-close').click();await page.locator('.play-extras>summary').click();await check('all play options');
    await page.screenshot({path:`${output}/play-${width}.png`,fullPage:true,animations:'disabled'});
    await page.evaluate(()=>{updateProfile(activeProfile,'아주 긴 이름을 가진 우리집 체스 기사님','🙂');goStudy();});
    await page.evaluate(()=>document.documentElement.style.fontSize='24px');await check('study with 150 percent text');
