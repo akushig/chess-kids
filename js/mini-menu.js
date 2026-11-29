@@ -5,11 +5,11 @@ function renderMiniMenu(category=miniMenuCategory){
   const restoreFocus=!!document.activeElement?.closest?.('.collection-tabs');
   state.miniOrigin='mini';
   const groups=[
-    ['새로운 도전', [['solo',miniArt('bQ'),'잡아서 하나 남기기','잡는 순서를 찾아 한 말만 남겨요 · 12판','mini-purple'],['challenge',miniArt('bN'),'내가 만든 도전장','나이트 경로를 만들고 가족에게 건네봐요','mini-blue']]],
+    ['새로운 도전', [['solo',miniArt('bQ'),'잡아서 하나 남기기','서로 잡아서 말 하나만 남겨요 · 12판','mini-purple'],['challenge',miniArt('bN'),'내가 만든 도전장','나이트 경로를 만들고 가족에게 건네봐요','mini-blue']]],
     ['탐험과 발견',[
       ['knight',miniArt('wN'),'기사의 여행','나이트 투어 · 산책부터 전체 투어 · 규칙 문제 10판','mini-green'],
       ['puzzle',miniArt('wQ'),'한 수 발견','말 잡기 · 왕 구하기 · 메이트','mini-purple']]],
-    ['길찾기',[['collector',miniArt('wB'),'별 모으기','기본 · 이동 제한 없이 별까지 가요','mini-orange'],['bomb',miniArt('wR'),'이동 수 도전','선택 도전 · 각 목표의 남은 수를 보고 순서를 계획해요','mini-orange']]],
+    ['길찾기',[['collector',miniArt('wB'),'별 모으기','말을 움직여 별을 모두 모아요','mini-orange'],['bomb',miniArt('wR'),'이동 수 도전','숫자가 0이 되기 전에 목표에 닿아요','mini-orange']]],
     ['잡기와 안전',[['defense',miniArt('wP'),'성 지키기','화살표 발자국을 보고 연습 말을 잡아요','mini-blue'],['survival',miniArt('wK'),'왕 지키기','다음 공격을 피해 깃발을 모아요','mini-red']]],
   ];
   const categories=[['explore','탐험과 발견'],['challenge','새로운 도전'],['path','길찾기'],['safety','잡기와 안전'],['match','대전 놀이']];

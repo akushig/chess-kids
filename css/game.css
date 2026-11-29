@@ -785,3 +785,23 @@ details.setup-disclosure[open] > :last-child, details.game-options[open] > :last
   .stage-map .stage-node { width:46px !important; height:46px !important; min-width:46px; }
   .stage-map .stage-label { font-size:.8rem; padding:4px 10px; }
 }
+
+/* ---------- 옆으로 넘기기: 큰 ◀ ▶ 버튼 + 점 (자리는 처음부터 44px) ---------- */
+.pager-dots { flex:none; display:flex; align-items:center; justify-content:center; gap:10px; min-height:44px; height:44px; }
+.pager-dot-list { display:flex; align-items:center; gap:7px; }
+.pager-dot-list button { width:12px; height:12px; padding:0; border-radius:50%; border:2px solid var(--g-line); background:#fff; cursor:pointer; }
+.pager-dot-list button[aria-current=true] { width:28px; border-radius:8px; background:var(--g-yellow); }
+.pager-prev, .pager-next { width:52px; height:44px; border:3px solid var(--g-line); border-radius:16px; background:var(--g-yellow); color:var(--g-ink); font-size:1rem; box-shadow:0 3px 0 var(--g-line); cursor:pointer; }
+.pager-prev:disabled, .pager-next:disabled { background:#fff; opacity:.4; box-shadow:none; transform:translateY(3px); }
+.pager-prev:active:not(:disabled), .pager-next:active:not(:disabled) { transform:translateY(3px); box-shadow:none; }
+.visually-hidden { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+@media (orientation:landscape) and (max-height:560px) { .pager-dots { min-height:44px; height:44px; } }
+.workshop-tab .tab-icon { margin-right:4px; font-size:1rem; }
+/* 대국 안내의 큰 글(지금 할 일)은 둥근 게임 글꼴로 */
+.game-screen .status-msg strong, .game-screen .kt-status strong, .game-screen .p2-msg { font-family:var(--g-font); font-weight:400; }
+.pager-dots .pager-prev, .pager-dots .pager-next { width:52px; height:44px; min-height:44px; padding:0; border:3px solid var(--g-line); border-radius:16px; background:var(--g-yellow); color:var(--g-ink); font-size:1rem; line-height:1; box-shadow:0 3px 0 var(--g-line); }
+.pager-dots .pager-prev:disabled, .pager-dots .pager-next:disabled { background:#fff; opacity:.4; box-shadow:none; }
+.workshop-screen.fit-1 .workshop-grid.h-pager { --row:76px; }
+.workshop-screen.fit-2 .workshop-grid.h-pager { --row:68px; }
+.workshop-screen.fit-2 .workshop-card small { display:none; }
+.reward-screen.fit-1 .roadmap-list.h-pager { --row:60px; }

@@ -128,7 +128,7 @@ function courseStageHTML(stage) {
   const s = courseStageSummary(stage.id), owned = courseOwnsStage(stage.id), pct = Math.round(s.cleared / s.total * 100);
   const test = s.test?.passed ? `🏅 수료 · ${s.test.best ?? s.test.score}/${s.test.total}` : s.test ? `시험 ${s.test.score}/${s.test.total} · 다시 도전` : '아직 시험 전';
   return `<section class="course-stage" aria-labelledby="course-stage-${stage.id}"><div class="course-stage-head"><span class="course-stage-icon" aria-hidden="true">${stage.icon}</span><div><h3 id="course-stage-${stage.id}">${stage.number}단계 · ${stage.title}${owned ? '' : ' <b class="course-lock">🔒 일부 무료</b>'}</h3><p>${stage.summary}</p><span class="lesson-bar course-bar" role="progressbar" aria-label="${stage.number}단계 클리어한 판" aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.cleared}"><i style="width:${pct}%"></i></span><small>${s.cleared}/${s.total}판 · 주제 ${s.done}/${s.topics.length} 완료 · ${test}</small></div></div>
-    <div class="lesson-cards h-pager">${s.topics.map(courseTopicCardHTML).join('')}</div><div class="pager-dots" aria-hidden="true"></div>
+    <div class="lesson-cards h-pager">${s.topics.map(courseTopicCardHTML).join('')}</div><div class="pager-dots"></div>
     <div class="course-stage-actions"><button class="action-btn ${owned ? 'green' : 'secondary'}" onclick="courseTestDialog('${stage.id}')">${owned ? '📝' : '🔒'} ${stage.number}단계 승급 시험</button><button class="action-btn secondary" onclick="courseMatchDialog('${stage.id}')">⚔️ 실전 승급전${s.match ? ' ✓' : ''}</button>${s.test?.passed ? `<button class="action-btn secondary" onclick="courseCertificate('${stage.id}')">🏅 수료증</button>` : ''}</div></section>`;
 }
 // 단계 탭: 한 번에 한 단계의 주제만 보여 준다(긴 목록을 줄인다). 처음에는 아직 끝내지 않은 첫 단계.

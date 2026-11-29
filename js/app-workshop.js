@@ -96,7 +96,7 @@ function workshopCard({ id, selected, open, label, sub, preview, action, availab
 }
 function renderWorkshop() {
   const d = workshopData(), stars = getAllStars();
-  const tabs = [['skin', '말'], ['board', '판'], ['effect', '효과'], ['title', '칭호']];
+  const tabs = [['skin', '말', '♞'], ['board', '판', '🟫'], ['effect', '효과', '✨'], ['title', '칭호', '🏅']];
   let grid = '';
   if (workshopTab === 'skin') grid = SKIN_ORDER.filter(workshopSkinVisible).map(name => workshopCard({ id: name, selected: currentSkin === name, open: isSkinUnlocked(name), label: t(SKIN_META[name].nameKey), availableLabel: SKIN_META[name].styleLabel || '무료 · 모션 포함', sub: `별 ${SKIN_UNLOCK[name] || 0}개`, preview: `<span class="workshop-pieces">${['wK', 'wQ', 'bN'].map(pc => getPieceSVGForSkin(name, pc, 30)).join('')}</span>`, action: isSkinUnlocked(name) ? `workshopPick('skin','${name}')` : `openSkinDetail('${name}')` })).join('');
   if (workshopTab === 'board') grid = WORKSHOP_BOARDS.map(b => workshopCard({ id: b.id, selected: d.board === b.id, open: workshopBoardOpen(b), label: b.name, sub: `별 ${b.stars}개 (지금 ${stars})`, preview: `<span class="workshop-swatch" style="border-color:${b.border}"><i style="background:${b.light}"></i><i style="background:${b.dark}"></i><i style="background:${b.dark}"></i><i style="background:${b.light}"></i></span>`, action: workshopBoardOpen(b) ? `workshopPick('board','${b.id}')` : `workshopLocked('별 ${b.stars}개를 모으면 열려요. 지금 ${stars}개예요.')` })).join('');
@@ -107,8 +107,8 @@ function renderWorkshop() {
   const oldGrid = document.querySelector('#screen-workshop .workshop-grid');
   const keepIndex = oldGrid && oldGrid.dataset.tab === workshopTab ? [...oldGrid.children].findIndex(c => c.offsetLeft + c.offsetWidth > oldGrid.scrollLeft + 4) : -1;
   document.getElementById('screen-workshop').innerHTML = `<div class="screen-wrap workshop-screen"><div class="screen-header">${back}<h2>나의 체스 공방</h2>${hudStars()}</div><div class="workshop-preview-dock">${workshopPreviewHTML()}
-    <div class="workshop-tabs" role="tablist" aria-label="꾸밀 것">${tabs.map(([id, label]) => `<button role="tab" aria-selected="${workshopTab === id}" class="workshop-tab${workshopTab === id ? ' active' : ''}" onclick="workshopTab='${id}';renderWorkshop()">${label}</button>`).join('')}</div></div>
-    <div class="workshop-grid h-pager" role="tabpanel" data-tab="${workshopTab}">${grid}</div><div class="pager-dots" aria-hidden="true"></div>
+    <div class="workshop-tabs" role="tablist" aria-label="꾸밀 것">${tabs.map(([id, label, icon]) => `<button role="tab" aria-selected="${workshopTab === id}" class="workshop-tab${workshopTab === id ? ' active' : ''}" onclick="workshopTab='${id}';renderWorkshop()"><span class="tab-icon" aria-hidden="true">${icon}</span>${label}</button>`).join('')}</div></div>
+    <div class="workshop-grid h-pager" role="tabpanel" data-tab="${workshopTab}">${grid}</div><div class="pager-dots"></div>
     <p class="section-note">말 스킨은 모두 무료예요. 판·효과·칭호는 놀이와 배움으로 열어요.</p>${browseNav('workshop')}</div>`;
   const newGrid = document.querySelector('#screen-workshop .workshop-grid');
   const keep = newGrid && keepIndex > 0 ? newGrid.children[keepIndex] : null;

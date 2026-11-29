@@ -85,6 +85,11 @@ async function piecesInside(page){
    assert.ok(Math.abs(fullKnight-openKnight)<1,`${width}x${height} knight board keeps its size with settings open first: ${fullKnight} -> ${openKnight}`);
    assert.equal(await page.locator('.kt-settings').evaluate(el=>getComputedStyle(el).position),'fixed','knight settings open as a sheet');
    await page.evaluate(()=>{state.kt.settingsOpen=false;renderKnightTour();});
+   // Sideways lists have big ◀ ▶ buttons that turn pages (children often miss a sideways swipe).
+   await page.evaluate(()=>goWorkshop('skin'));await page.waitForTimeout(120);
+   const nextBtn=page.locator('#screen-workshop .pager-next');
+   assert.ok((await nextBtn.boundingBox()).height>=44,'page buttons are big enough to tap');
+   if(await nextBtn.isEnabled()){await nextBtn.click();await page.waitForFunction(()=>!document.querySelector('#screen-workshop .pager-prev').disabled,null,{timeout:5000});assert.ok(await page.evaluate(()=>document.querySelector('#screen-workshop .workshop-grid').scrollLeft>10),'next page button turns the page');}
    // Records: an unlocked skin card changes the pieces in one tap.
    await page.evaluate(()=>goReward());
    const target=await page.evaluate(()=>SKIN_ORDER.find(n=>n!==currentSkin&&isSkinUnlocked(n)&&workshopSkinVisible(n)));
@@ -101,6 +106,6 @@ async function piecesInside(page){
   }
   assert.deepEqual(errors,[],'no browser errors');
   fs.writeFileSync(`${output}/results.json`,JSON.stringify({checks,errors},null,2));
-  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, turned pieces visible, sheets close, saved cards fit, knight board, skin preview.`);
+  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, turned pieces visible, sheets close, saved cards fit, knight board, skin preview, page buttons.`);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

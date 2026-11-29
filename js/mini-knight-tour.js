@@ -264,7 +264,7 @@ function renderKnightPuzzles() {
     return `<section class="activity-group kp-group"><h3>${name}</h3><p class="section-note">${rule === 'shape' ? '빗금 칸은 판에 없는 칸이에요. 그 칸에는 설 수 없지만 뛰어넘을 수 있어요.' : '번호 표식은 ①부터 차례대로만 밟을 수 있어요.'}</p><div class="kp-list h-pager">${list.map((p, i) => {
       const status = current?.puzzle.id === p.id ? '▶ 하던 판' : done[p.id] ? '✓ 완료' : '';
       return `<button class="kp-card" onclick="openKnightPuzzle('${p.id}')">${ktPuzzlePreview(p)}<span class="kp-text"><strong>${i + 1}. ${p.title}</strong><small>${KNIGHT_PUZZLE_STAGES[p.stage]} · ${p.size}×${p.size} · ${p.size * p.size - p.blocked.length}칸${p.marks.length ? ' · 표식 ' + p.marks.length + '개' : ''}</small>${status ? `<b class="kp-status">${status}</b>` : ''}</span></button>`;
-    }).join('')}</div><div class="pager-dots" aria-hidden="true"></div></section>`;
+    }).join('')}</div><div class="pager-dots"></div></section>`;
   }).join('');
   document.getElementById('screen-mini').innerHTML = `<div class="screen-wrap"><div class="screen-header">${ktBackButton(false)}<h2>규칙 문제</h2></div><p class="section-note">새 규칙이 있는 판 10개예요. 되돌리기·힌트·갈림길 알림을 그대로 쓸 수 있어요.</p>${current ? `<div class="saved-activity"><button class="action-btn green" onclick="resumeActivity('knight')">▶ 하던 규칙 문제 이어하기 · ${ktPuzzleSpec(current)?.title || ''} · ${current.moveCount}번 점프</button></div>` : ''}${groups}</div>`;
 }

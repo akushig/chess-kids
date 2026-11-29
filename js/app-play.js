@@ -789,7 +789,7 @@ function goReward() {
         <div class="reward-top"><div class="reward-hero"><span class="reward-hero-star" aria-hidden="true">⭐</span><div class="reward-hero-text"><div class="reward-big">${allStars}</div><div class="reward-label">내가 모은 별</div></div><button class="action-btn secondary" onclick="goWorkshop('skin','reward')">🎨 꾸미기</button></div>
         ${sourceCards}</div>${learningSummaryHTML()}
         <div class="roadmap-title">${t('rewardRoadmap')}</div>
-        <div class="roadmap-list h-pager">${roadmap}</div><div class="pager-dots" aria-hidden="true"></div>
+        <div class="roadmap-list h-pager">${roadmap}</div><div class="pager-dots"></div>
       </div>
       ${browseNav('reward')}
     </div>

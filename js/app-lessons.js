@@ -122,7 +122,7 @@ function renderLessonList() {
   document.getElementById('screen-lesson').innerHTML = `<div class="screen-wrap lesson-list lesson-list-screen"><div class="screen-header"><button class="back-btn" onclick="${fromPlay ? 'goPlay()' : (lessonOrigin === 'study' ? 'goStudy()' : "showScreen('home');renderHome()")}">← ${fromPlay ? '체스 대전' : lessonOrigin === 'study' ? '배우기' : '홈'}</button><h2>체스 수업</h2></div>
     <section class="lesson-course"><h3>${units.length}단원 · ${LESSONS.length}개 주제 · ${total}판</h3><p>나는 <b>흰색</b>이에요. 판마다 목표를 보고 <b>직접 한 수</b>를 두면, 무슨 일이 일어났는지 바로 알려줘요. 수업마다 ${LESSON_TIER_NAMES.join(' → ')} 순서로 조금씩 어려워져요. <b>∞ 무한 연습</b>은 컴퓨터가 매번 새 판을 만들어 줘요.</p></section>
     <div class="collection-tabs lesson-unit-tabs" role="group" aria-label="수업 단원">${units.map(({unit})=>`<button aria-pressed="${lessonUnitTab===unit.id}" onclick="lessonSetUnit('${unit.id}')">${unit.title}</button>`).join('')}</div>
-    ${units.map(({ unit, lessons }) => `<section class="lesson-unit" ${unit.id===lessonUnitTab?'':'hidden'}><h3 class="lesson-unit-title">${unit.title}</h3><div class="lesson-cards h-pager">${lessons.map(lessonCardHTML).join('')}</div><div class="pager-dots" aria-hidden="true"></div></section>`).join('')}
+    ${units.map(({ unit, lessons }) => `<section class="lesson-unit" ${unit.id===lessonUnitTab?'':'hidden'}><h3 class="lesson-unit-title">${unit.title}</h3><div class="lesson-cards h-pager">${lessons.map(lessonCardHTML).join('')}</div><div class="pager-dots"></div></section>`).join('')}
     <p class="section-note">순서는 추천이에요. 어느 수업, 어느 판부터 시작해도 돼요. 잘하는 사람은 판 고르기에서 어려운 판으로 바로 가요.</p></div>`;
 }
 function openLesson(id) {

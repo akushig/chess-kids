@@ -7,26 +7,39 @@
   window.addEventListener('resize', syncHeight);
   window.addEventListener('orientationchange', syncHeight);
 
-  // Page dots under every sideways list (.h-pager). Rebuilt after each render.
+  // Under every sideways list (.h-pager): big ◀ ▶ buttons (children often miss a swipe) and page dots.
   function pagerPages(el) { return Math.max(1, Math.round(el.scrollWidth / Math.max(1, el.clientWidth))); }
+  function pagerTurn(el, step) {
+    const pages = pagerPages(el), current = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+    const next = Math.max(0, Math.min(pages - 1, current + step));
+    el.scrollTo({ left: next * el.clientWidth, behavior: document.documentElement.classList.contains('reduced-motion') ? 'auto' : 'smooth' });
+  }
   function paintDots(el) {
-    const dots = el.nextElementSibling;
-    if (!dots || !dots.classList.contains('pager-dots')) return;
+    const bar = el.nextElementSibling;
+    if (!bar || !bar.classList.contains('pager-dots')) return;
+    const list = bar.querySelector('.pager-dot-list'); if (!list) return;
     const pages = pagerPages(el), current = Math.min(pages - 1, Math.round(el.scrollLeft / Math.max(1, el.clientWidth)));
-    if (dots.childElementCount !== pages) dots.innerHTML = pages > 1 ? Array.from({ length: pages }, () => '<button type="button" tabindex="-1"></button>').join('') : '';
-    dots.style.visibility = pages < 2 ? 'hidden' : '';
-    [...dots.children].forEach((d, i) => { d.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+    if (list.childElementCount !== pages) list.innerHTML = pages > 1 ? Array.from({ length: pages }, () => '<button type="button" tabindex="-1" aria-hidden="true"></button>').join('') : '';
+    bar.style.visibility = pages < 2 ? 'hidden' : '';
+    [...list.children].forEach((d, i) => { d.setAttribute('aria-current', i === current ? 'true' : 'false'); });
+    const prev = bar.querySelector('.pager-prev'), next = bar.querySelector('.pager-next');
+    if (prev) prev.disabled = current <= 0;
+    if (next) next.disabled = current >= pages - 1;
+    const label = bar.querySelector('.pager-count'); if (label) label.textContent = pages > 1 ? `${current + 1} / ${pages}` : '';
     el.classList.toggle('pager-start', current <= 0);
     el.classList.toggle('pager-end', current >= pages - 1);
   }
   function enhancePagers(root) {
     (root || document).querySelectorAll('.h-pager').forEach(el => {
-      if (!el.nextElementSibling || !el.nextElementSibling.classList.contains('pager-dots')) {
-        const dots = document.createElement('div');
-        dots.className = 'pager-dots'; dots.setAttribute('aria-hidden', 'true');
-        el.after(dots);
-        dots.addEventListener('click', e => {
-          const i = [...dots.children].indexOf(e.target);
+      let bar = el.nextElementSibling;
+      if (!bar || !bar.classList.contains('pager-dots')) { bar = document.createElement('div'); bar.className = 'pager-dots'; el.after(bar); }
+      if (!bar.querySelector('.pager-dot-list')) {
+        bar.removeAttribute('aria-hidden');
+        bar.innerHTML = '<button type="button" class="pager-prev" aria-label="앞쪽 보기">◀</button><span class="pager-dot-list" aria-hidden="true"></span><span class="pager-count visually-hidden" aria-live="polite"></span><button type="button" class="pager-next" aria-label="다음 쪽 보기">▶</button>';
+        bar.querySelector('.pager-prev').addEventListener('click', () => pagerTurn(el, -1));
+        bar.querySelector('.pager-next').addEventListener('click', () => pagerTurn(el, 1));
+        bar.querySelector('.pager-dot-list').addEventListener('click', e => {
+          const i = [...e.currentTarget.children].indexOf(e.target);
           if (i >= 0) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
         });
       }
