@@ -43,10 +43,21 @@
     });
   }
   window.enhancePagers = enhancePagers;
+  // When a screen still does not fit (e.g. saved-game cards on top), compact it step by step instead of scrolling.
+  function fitScreen() {
+    document.querySelectorAll('.screen.active > .screen-wrap:not(.game-screen), .screen.active > .home-wrap').forEach(el => {
+      el.classList.remove('fit-1', 'fit-2', 'fit-3');
+      for (const level of ['fit-1', 'fit-2', 'fit-3']) {
+        if (el.scrollHeight <= el.clientHeight + 1) break;
+        el.classList.add(level);
+      }
+    });
+  }
+  window.fitScreen = fitScreen;
   let queued = false;
   const observer = new MutationObserver(() => {
     if (queued) return; queued = true;
-    requestAnimationFrame(() => { queued = false; enhancePagers(); });
+    requestAnimationFrame(() => { queued = false; fitScreen(); enhancePagers(); });
   });
   function start() {
     const app = document.getElementById('app');
@@ -54,7 +65,9 @@
     enhancePagers();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.addEventListener('resize', () => document.querySelectorAll('.h-pager').forEach(paintDots));
+  window.addEventListener('resize', () => { fitScreen(); document.querySelectorAll('.h-pager').forEach(paintDots); });
+  document.addEventListener('toggle', () => requestAnimationFrame(fitScreen), true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitScreen());
 
   // Disclosure panels open as bottom sheets; tapping the dimmed backdrop closes them.
   document.addEventListener('click', e => {

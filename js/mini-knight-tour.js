@@ -297,7 +297,7 @@ function ktStatus(kt, analysis) {
   if (analysis && !analysis.safe && !analysis.unknown.length) return { tone: 'blocked', icon: '↶', title: kt.mode === 'tour' || kt.mode === 'puzzle' ? '이 길에서는 완주할 수 없어요' : '이 길에서는 목표에 갈 수 없어요', detail: '되돌려서 다른 길을 선택할 수 있어요.' };
   if (analysis?.fatal.length) return { tone: 'branch', icon: '⑂', title: '갈림길이에요!', detail: kt.notice || (kt.mode === 'tour' || kt.mode === 'puzzle' ? '끝까지 이어지지 않는 길이 있어요. 신중하게 골라봐요.' : '목표까지 이어지지 않는 길이 있어요. 다른 길도 살펴봐요.') };
   const puzzleGoal = kt.puzzle?.rule === 'order' ? '번호 순서대로 표식을 지나며 모든 칸을 방문해요.' : '없는 칸을 빼고 모든 칸을 한 번씩 방문해요.';
-  return { tone: 'calm', icon: '♞', title: kt.notice || (kt.mode === 'walk' ? '나이트로 뛰어서 깃발을 찾아요.' : kt.mode === 'explore' ? '서로 다른 10칸을 찾아가요.' : kt.mode === 'puzzle' ? puzzleGoal : '모든 칸을 한 번씩 방문해요.'), detail: kt.mode === 'puzzle' && !kt.notice ? ktPuzzleSpec(kt)?.intent || '' : '' };
+  return { tone: 'calm', icon: '♞', title: kt.notice || (kt.mode === 'walk' ? '나이트로 뛰어서 깃발을 찾아요.' : kt.mode === 'explore' ? '서로 다른 10칸을 찾아가요.' : kt.mode === 'puzzle' ? puzzleGoal : '모든 칸을 한 번씩 방문해요.'), detail: kt.mode === 'puzzle' && !kt.notice ? ktPuzzleSpec(kt)?.intent || '' : !kt.notice && !kt.moveCount ? '노란 점을 누르면 나이트가 L자로 뛰어요.' : '' };
 }
 
 function ktRouteSVG(hint, size) {

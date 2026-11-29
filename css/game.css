@@ -656,3 +656,56 @@ details.setup-disclosure[open] > :last-child, details.game-options[open] > :last
 /* 긴 이름도 잘리지 않게 줄바꿈 */
 .hud .home-profile-name { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; font-size:.95rem; line-height:1.15; }
 .hud .home-title-chip { white-space:normal; }
+
+/* ---------- 보드 크기를 잴 때는 잠깐 열린 패널·힌트를 빼고 잰다 ---------- */
+.game-screen.board-measuring .game-below details[open] > :not(summary),
+.game-screen.board-measuring .kt-hint-panel { display:none !important; }
+/* 나이트 투어 게임 설정도 아래 시트로 */
+details.kt-settings[open] {
+  position:fixed !important; z-index:1200; left:0; right:0; bottom:0; margin:0 auto !important; width:min(100% - 16px, 620px) !important; max-width:none !important;
+  max-height:min(80dvh, 640px); overflow-y:auto; overscroll-behavior:contain; padding:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; animation:sheetUp .22s ease-out;
+}
+details.kt-settings[open]::before { content:''; position:fixed; inset:0; z-index:-1; background:#0f173a8c; }
+details.kt-settings[open] > summary { position:sticky; top:0; z-index:2; min-height:54px; padding:10px 16px; background:var(--g-yellow); color:var(--g-ink); border:3px solid var(--g-line); border-radius:22px 22px 0 0; font-family:var(--g-font); font-weight:400; font-size:1.15rem; }
+details.kt-settings[open] > :not(summary) { margin:0 !important; padding:12px 14px calc(20px + env(safe-area-inset-bottom)); background:var(--g-cream); border-left:3px solid var(--g-line); border-right:3px solid var(--g-line); }
+.game-screen .kt-settings { background:#fff; border:3px solid var(--g-line); border-radius:16px; box-shadow:0 3px 0 var(--g-line); }
+.game-screen .kt-settings > summary { min-height:44px; font-family:var(--g-font); font-weight:400; color:var(--g-ink); }
+/* 움직일 수 있는 칸: 더 잘 보이는 노란 점 */
+.board-cell.move-hint::after { width:34%; height:34%; background:var(--g-yellow); border:3px solid var(--g-line); box-shadow:0 0 0 3px #ffffff90; opacity:1; }
+
+/* ---------- 넘치는 화면 자동 압축 (fit-1 → fit-3) ---------- */
+.saved-activity { border:0; background:none; box-shadow:none; padding:0; display:flex; flex-direction:column; gap:4px; }
+.saved-activity .action-btn { min-height:48px; padding:4px 12px 6px; font-size:1.02rem; line-height:1.2; }
+.saved-activity-note { margin:0; font-size:.72rem; color:var(--g-ink); background:#ffffffc0; border-radius:8px; padding:2px 8px; }
+.net-saved-card { min-height:0; padding:6px 10px !important; }
+.screen-wrap.fit-1, .home-wrap.fit-1 { gap:6px; }
+.fit-1 .section-note, .fit-1 .play-entry-note, .fit-1 .saved-activity-note, .fit-1 .net-hint, .fit-1 .play-level-summary p,
+.fit-1 .play-mode-text small, .fit-1 .study-map-link, .fit-1 .lobby-tagline { display:none !important; }
+.fit-1 .play-setup { gap:6px !important; padding:8px 10px !important; }
+.fit-1 .net-saved-card .choice-icon { display:none; }
+.fit-2 .play-setup > .play-section-title:first-child, .fit-2 .play-level-summary, .fit-2 .play-recommend,
+.fit-2 .home-destinations .destination-card small, .fit-2 .quest-card small { display:none !important; }
+.fit-2 .play-mode, .fit-2 .play-mode.play-mode-net { padding:4px !important; }
+.fit-2 .play-mode-icon .ui-icon { width:22px; height:22px; }
+.fit-2 .screen-header { min-height:44px; }
+.fit-2 .net-saved-card .choice-text > span { font-size:.72rem; }
+.fit-3 .play-mode-icon, .fit-3 .game-dock span:not(.game-icon) { display:none !important; }
+.fit-3 .game-dock button { min-height:44px; }
+.fit-3 .play-setup-screen .play-start, .fit-3 .play-start { min-height:48px; font-size:1.15rem; }
+.fit-3 .study-art { width:52px; height:52px; } .fit-3 .study-art svg { width:44px; height:44px; }
+/* 기록: 스킨 카드는 눌러서 바로 입기 */
+.reward-screen .roadmap-card { font:inherit; text-align:left; cursor:pointer; width:100%; }
+.reward-screen .roadmap-card:active { transform:translateY(3px); box-shadow:0 1px 0 var(--g-line); }
+.reward-screen .roadmap-status.unlocked { color:var(--g-green-d); }
+.reward-screen .roadmap-item.active .roadmap-status { color:var(--g-ink); }
+/* 대전 설정: 하던 판 카드들은 한 줄에 나란히 */
+.play-saved-row { display:flex; flex-direction:column; gap:6px; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) { display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:stretch; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .saved-activity-note { display:none; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .saved-activity .action-btn { height:100%; font-size:.9rem; padding:4px 8px 6px; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .net-saved-card { padding:4px 8px !important; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .net-saved-card .choice-icon, .fit-2 .play-saved-row:has(> :nth-child(2)) .net-saved-card .choice-arrow { display:none; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .net-saved-card strong { font-size:.86rem; line-height:1.2; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .net-saved-card .choice-text > span { font-size:.68rem; line-height:1.25; }
+.fit-3 .play-setup > .play-section-title:not(.play-difficulty-heading) { display:none !important; }
+.reward-screen .roadmap-name { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; }

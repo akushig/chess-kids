@@ -63,11 +63,32 @@ async function piecesInside(page){
    assert.deepEqual(sheet,{pos:'fixed',open:true},'disclosure opens as a sheet');
    await page.mouse.click(Math.round(width/2),8);
    assert.equal(await page.locator('.play-variants').evaluate(el=>el.open),false,'backdrop closes the sheet');
+   // Saved-game cards on top of the play setup still fit (the screen compacts itself instead of scrolling).
+   await page.evaluate(async()=>{requestNewActivity('play',playStart);await new Promise(r=>setTimeout(r,150));playClick(6,4);playClick(4,4);await new Promise(r=>setTimeout(r,300));saveActiveSession();leaveActivity();
+    window.__netCard=netSavedCardHTML;window.netSavedCardHTML=()=>'<button class="content-card choice-card net-saved-card"><span class="choice-icon" aria-hidden="true">📡</span><span class="choice-text"><strong>플레이어 1와 두던 대국 이어 두기</strong><span>0수째 · 친구 차례예요 · 🔎 친구 찾는 중</span></span></button>';});
+   for(const mode of ['ai','friend','net']){
+    await page.evaluate(mode=>{goPlay();playSetOption('mode',mode);},mode);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    const over=await page.evaluate(()=>{const w=document.querySelector('.screen.active > .screen-wrap');return w.scrollHeight-w.clientHeight;});
+    if(height>=600)assert.ok(over<=1,`${width}x${height} play setup with saved games (${mode}): ${over}px to scroll`);
+   }
+   await page.evaluate(()=>{window.netSavedCardHTML=window.__netCard;leaveActivity();});
+   // Knight tour opened with its settings panel already open still gets a full-size board, and the settings open as a sheet.
+   const fullKnight=await page.evaluate(()=>{goKnightTour(2,'tour');return document.querySelector('.screen.active .chess-board').getBoundingClientRect().width;});
+   const openKnight=await page.evaluate(()=>{state.kt.settingsOpen=true;boardStageSizes.clear();boardStageMemo=null;renderKnightTour();return document.querySelector('.screen.active .chess-board').getBoundingClientRect().width;});
+   assert.ok(Math.abs(fullKnight-openKnight)<1,`${width}x${height} knight board keeps its size with settings open first: ${fullKnight} -> ${openKnight}`);
+   assert.equal(await page.locator('.kt-settings').evaluate(el=>getComputedStyle(el).position),'fixed','knight settings open as a sheet');
+   await page.evaluate(()=>{state.kt.settingsOpen=false;renderKnightTour();});
+   // Records: an unlocked skin card changes the pieces in one tap.
+   await page.evaluate(()=>goReward());
+   const target=await page.evaluate(()=>SKIN_ORDER.find(n=>n!==currentSkin&&isSkinUnlocked(n)&&workshopSkinVisible(n)));
+   await page.evaluate(n=>rewardPickSkin(n),target);
+   assert.equal(await page.evaluate(()=>currentSkin),target,'records card changes the skin');
+   await page.evaluate(()=>{setSkin('royal');hideGameToast();});
    if(width===375)for(const [name,code] of [['home','showScreen("home");renderHome()'],['workshop','goWorkshop("skin")'],['play','playStart();state.play.mode="friend";renderPlay()']]){await page.evaluate(code);await page.waitForTimeout(150);await page.screenshot({path:`${output}/${name}-375.png`,animations:'disabled'});}
    await context.close();
   }
   assert.deepEqual(errors,[],'no browser errors');
   fs.writeFileSync(`${output}/results.json`,JSON.stringify({checks,errors},null,2));
-  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, turned pieces visible, sheets close.`);
+  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, turned pieces visible, sheets close, saved cards fit, knight board, skin pick.`);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -120,10 +120,17 @@ function sizeBoardStage(wrap) {
     const passing = below ? [...below.querySelectorAll(':scope > .below-handle, :scope > .play-rematch-summary, :scope > .text-button, :scope > .net-auto-line, :scope > .net-fix, :scope > .net-emoji-row')] : [];
     const reserve = wrap.classList.contains('play-net') ? 56 : 0;
     passing.forEach(n => { n.dataset.wasDisplay = n.style.display; n.style.display = 'none'; });
+    wrap.classList.add('board-measuring');
+    // A panel open as a sheet floats above the screen; measure with its closed row in place, as it looks when closed.
+    const ghosts = below ? [...below.querySelectorAll('details[open]')].filter(d => getComputedStyle(d).position === 'fixed').map(d => {
+      const g = document.createElement('details'); g.className = d.className; g.setAttribute('aria-hidden', 'true');
+      const sum = d.querySelector(':scope > summary'); if (sum) g.appendChild(sum.cloneNode(true));
+      d.before(g); return g;
+    }) : [];
     host.style.display = 'none'; stage.style.flex = '1 1 0'; stage.style.height = '';
     if (below) below.style.flex = '0 0 auto';
     const r = stage.getBoundingClientRect(), w = Math.floor(r.width), h = Math.floor(r.height) - reserve;
-    host.style.display = ''; if (below) below.style.flex = '';
+    host.style.display = ''; if (below) below.style.flex = ''; wrap.classList.remove('board-measuring'); ghosts.forEach(g => g.remove());
     passing.forEach(n => { n.style.display = n.dataset.wasDisplay || ''; delete n.dataset.wasDisplay; });
     // Without a chip rail, leave room for one help row (about 50px) when height is the limit, unless that would make the board small.
     let side = Math.min(w, h, 560);
