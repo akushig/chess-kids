@@ -4,19 +4,27 @@
   "description": "어린이와 가족이 함께 배우고 즐기는 체스",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f6f7f2",
-  "theme_color": "#214d40",
+  "background_color": "#3aa8f0",
+  "theme_color": "#3aa8f0",
   "orientation": "any",
   "icons": [
     {
       "src": "icons/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "icons/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

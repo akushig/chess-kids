@@ -814,3 +814,9 @@ details.setup-disclosure[open], details.game-options[open], details.kt-settings[
 .game-below:has(> .kt-hint-panel) > .kt-settings > summary span { display:none; }
 .game-below:has(> .kt-hint-panel) > .kt-settings > summary { display:flex; align-items:center; }
 details:not([open]) > .sheet-body { display:none !important; }
+
+/* 잡은 말: 판에서 날아온 말이 도착할 때까지 자리를 비워 두고, 도착하면 톡 튄다. */
+.capture-arriving { visibility:hidden; }
+.capture-landed { animation:captureLand .3s ease-out; }
+@keyframes captureLand { 0% { transform:scale(1.5); } 60% { transform:scale(.9); } 100% { transform:scale(1); } }
+.capture-anim { filter:drop-shadow(0 4px 6px #0f173a59); }

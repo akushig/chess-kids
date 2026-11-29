@@ -215,40 +215,58 @@ function animateMove(boardEl, fromR, fromC, toR, toC, pieceKey, callback, gridSi
 }
 
 // ===== 캡처 애니메이션 =====
-function animateCapture(boardEl, toR, toC, capturedPieceKey, targetId) {
-  if(!boardEl||readData('preferences',{}).motion===false||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return;
-  const cellSize = boardEl.offsetWidth / 8;
-  const boardRect = boardEl.getBoundingClientRect();
-  const targetEl = document.getElementById(targetId);
-  if (!targetEl) return;
-  const targetRect = targetEl.getBoundingClientRect();
-  // 돌린 판(두 기기 대전의 검은색)에서는 화면 위치가 반대다.
-  if (boardEl.classList.contains('flipped')) { toR = 7 - toR; toC = 7 - toC; }
-
+// 잡힌 말은 판의 칸에서 출발해 잡은 말 줄에 새로 쌓인 바로 그 자리로 날아간다.
+// 시작 칸은 다시 그리기 전에 재고(captureStart), 도착 자리는 다시 그린 뒤 마지막으로 쌓인 말에서 잰다.
+function captureMotionOff() {
+  return readData('preferences',{}).motion===false||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+function captureStart(boardEl, row, col) {
+  if (!boardEl || !boardEl.getBoundingClientRect) return null;
+  const rect = boardEl.getBoundingClientRect(), cell = rect.width / 8;
+  if (boardEl.classList.contains('flipped')) { row = 7 - row; col = 7 - col; }
+  return { left: rect.left + col * cell, top: rect.top + row * cell, size: cell };
+}
+function captureSlot(targetId) {
+  const box = document.getElementById(targetId);
+  if (!box) return null;
+  const list = box.querySelector('.net-side-captured') || box;
+  const slot = list.lastElementChild;
+  if (!slot) return null;
+  if (list.scrollWidth > list.clientWidth) list.scrollLeft = list.scrollWidth;
+  const r = slot.getBoundingClientRect();
+  return r.width ? { el: slot, rect: r } : null;
+}
+function animateCapture(from, capturedPieceKey, targetId) {
+  if (!from || captureMotionOff()) return;
+  const slot = captureSlot(targetId);
+  if (!slot) return;
+  const to = slot.rect, size = to.width;
+  slot.el.classList.add('capture-arriving');
   const ghost = document.createElement('div');
   ghost.className = 'capture-anim';
-  ghost.innerHTML = getPieceSVG(capturedPieceKey, 24);
-  ghost.style.position = 'fixed';
-  ghost.style.zIndex = '20';
-  ghost.style.pointerEvents = 'none';
-  ghost.style.transition = 'top 0.4s ease, left 0.4s ease, transform 0.4s ease, opacity 0.4s ease';
-  ghost.style.top = (boardRect.top + toR * cellSize) + 'px';
-  ghost.style.left = (boardRect.left + toC * cellSize) + 'px';
-  ghost.style.width = cellSize + 'px';
-  ghost.style.height = cellSize + 'px';
-  ghost.style.display = 'flex';
-  ghost.style.alignItems = 'center';
-  ghost.style.justifyContent = 'center';
-  document.body.appendChild(ghost);
-
-  requestAnimationFrame(() => {
-    ghost.style.top = targetRect.top + 'px';
-    ghost.style.left = (targetRect.left + targetRect.width - 24) + 'px';
-    ghost.style.transform = 'scale(0.6)';
-    ghost.style.opacity = '0.6';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.innerHTML = getPieceSVG(capturedPieceKey, Math.round(from.size));
+  Object.assign(ghost.style, {
+    position: 'fixed', zIndex: '1300', pointerEvents: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center',
+    left: from.left + 'px', top: from.top + 'px', width: from.size + 'px', height: from.size + 'px',
+    transformOrigin: '0 0', transition: 'transform .45s cubic-bezier(.45,0,.3,1)',
   });
-
-  setTimeout(() => { if (ghost.parentNode) ghost.remove(); }, 500);
+  document.body.appendChild(ghost);
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    ghost.remove();
+    slot.el.classList.remove('capture-arriving');
+    slot.el.classList.add('capture-landed');
+    setTimeout(() => slot.el.classList.remove('capture-landed'), 320);
+  };
+  ghost.addEventListener('transitionend', finish, { once: true });
+  setTimeout(finish, 650);
+  const k = size / from.size;
+  // 두 번 기다려야 시작 위치가 먼저 그려지고 날아간다.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ghost.style.transform = `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${k})`;
+  }));
 }
 
 // ===== 파티클 효과 =====

@@ -10,14 +10,49 @@
   <link rel="icon" type="image/svg+xml" href="icons/favicon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/favicon-180.png" />
+  <!-- 아이폰·아이패드 홈 화면 앱의 시작 화면 -->
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1320x2868.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1290x2796.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1206x2622.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1179x2556.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1284x2778.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1170x2532.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1125x2436.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash/splash-1242x2688.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-828x1792.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-750x1334.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 820px) and (device-height: 1180px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-1640x2360.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-1668x2388.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-1536x2048.jpg" />
+  <link rel="apple-touch-startup-image" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash/splash-2048x2732.jpg" />
   <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/design.css" />
   <link rel="stylesheet" href="css/game.css" />
+  <style>
+    /* 로딩 화면: 스크립트·글꼴을 받기 전에도 바로 보이도록 여기 둔다. */
+    #boot-splash{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;background:#3aa8f0;pointer-events:none;transition:opacity .35s ease}
+    #boot-splash::before,#boot-splash::after{content:'';position:absolute}
+    #boot-splash::before{inset:0;display:none;background:linear-gradient(#1f8ffe,#31a8fe 30%,#8fd3fd 55%,#bfe2fc 80%,#75c4fd)}
+    #boot-splash::after{inset:0;background:url(icons/ui/splash.webp) center/cover no-repeat}
+    #boot-splash>*{position:relative;z-index:1}
+    @media (min-aspect-ratio:4/5){#boot-splash::before{display:block}#boot-splash::after{left:50%;right:auto;width:calc(100vh * 2 / 3);transform:translateX(-50%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}.boot-logo span{font-size:clamp(1.2rem,4.2vh,2.4rem)}.boot-logo b{font-size:clamp(2.6rem,11vh,5.6rem)}}
+    #boot-splash.boot-done{opacity:0}
+    .boot-logo{margin:max(8vh,44px) 0 0;line-height:.95;text-align:center;transform:rotate(-3deg);font-family:'Jua','Noto Sans KR',system-ui,sans-serif;font-weight:400}
+    .boot-logo span,.boot-logo b{display:block;font-weight:400}
+    .boot-logo span{font-size:clamp(1.6rem,7.5vw,2.4rem);color:#fff;text-shadow:0 3px 0 #1f2a5c,3px 0 0 #1f2a5c,-3px 0 0 #1f2a5c,0 -3px 0 #1f2a5c,3px 3px 0 #1f2a5c,-3px 3px 0 #1f2a5c,0 6px 0 #1f2a5c}
+    .boot-logo b{font-size:clamp(3.6rem,19vw,5.6rem);color:#ffd23f;text-shadow:0 4px 0 #1f2a5c,4px 0 0 #1f2a5c,-4px 0 0 #1f2a5c,0 -4px 0 #1f2a5c,4px 4px 0 #1f2a5c,-4px 4px 0 #1f2a5c,3px -3px 0 #1f2a5c,-3px -3px 0 #1f2a5c,0 9px 0 #1f2a5c}
+    .boot-bar{width:min(62vw,300px);height:18px;margin-bottom:max(10vh,56px);border:4px solid #1f2a5c;border-radius:99px;background:#fff;overflow:hidden;box-shadow:0 4px 0 #1f2a5c}
+    .boot-bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#ffd23f,#ff9f43);animation:bootBar 1.1s ease-in-out infinite alternate}
+    @keyframes bootBar{from{transform:translateX(-30%)}to{transform:translateX(180%)}}
+    @media (prefers-reduced-motion:reduce){.boot-bar i{animation:none;width:100%}}
+    @media (orientation:landscape) and (max-height:500px){.boot-logo{margin-top:4vh}.boot-logo span{font-size:1rem}.boot-logo b{font-size:2.2rem}.boot-bar{width:min(36vw,300px);margin-bottom:6vh}}
+  </style>
 </head>
 <body>
+  <div id="boot-splash" aria-hidden="true"><div class="boot-logo"><span>어린이</span><b>체스</b></div><div class="boot-bar"><i></i></div></div>
   <div id="app">
     <div id="screen-home"   class="screen"></div>
     <div id="screen-study" class="screen"></div>

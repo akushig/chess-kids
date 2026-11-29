@@ -550,10 +550,9 @@ function playCommitMove([fr, fc, tr, tc,promotion='Q']) {
   const finishMove=() => {
     if (token !== playToken) return;
     state.animating=false;
-    if (captured) {
-      animateCapture(boardEl, captureRow, tc, captured, mover === (netGame ? state.play.net.color : 'w') ? 'captured-bottom' : 'captured-top');
-    }
+    const captureFrom=captured?captureStart(boardEl,captureRow,tc):null;
     renderPlay();
+    if (captured) animateCapture(captureFrom, captured, mover === (netGame ? state.play.net.color : 'w') ? 'captured-bottom' : 'captured-top');
     playNextTurn();
   };
   if(castle){

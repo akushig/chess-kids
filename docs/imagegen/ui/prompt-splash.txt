@@ -1,0 +1,7 @@
+Use case: stylized-concept
+Asset type: opaque portrait loading-screen (splash) key art for a Korean children's chess app (age 5–10).
+Canvas: 2:3 portrait, 1024x1536 pixels, fully opaque.
+Style: polished 3D-cartoon mobile game key art, same mascots and colour world as reference-lobby.png (soft global illumination, saturated but friendly colours).
+Scene: the chunky white knight mascot with the tiny red cape is happily hopping in an L-shaped jump over a giant glossy chessboard (cream and caramel squares) that tilts toward the viewer, with a small black pawn buddy cheering and a few golden stars flying. Bright sky-blue background (#3aa8f0 family) with fluffy clouds and sparkles.
+Layout: keep the top 30% calm sky with only soft clouds (a title will be placed there by the app). Mascots and board in the middle 45%. Bottom 25% simple soft-blue/cloud area with no important objects (a loading bar will sit there).
+Constraints: NO text, NO letters, NO numbers, NO logos, NO UI elements, NO frames.

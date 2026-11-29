@@ -1,5 +1,5 @@
 importScripts('./js/version.js');
-const CACHE_NAME = 'chess-kids-' + CHESS_BUILD + '-game-shell-5';
+const CACHE_NAME = 'chess-kids-' + CHESS_BUILD + '-game-shell-6';
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const ASSETS = [
   "./css/game.css",
   "./js/app-shell.js",
   "./icons/ui/lobby.webp",
+  "./icons/ui/splash.webp",
   "./icons/ui/game-icons.webp",
   "./js/app-design.js",
   "./js/version.js",

@@ -99,6 +99,16 @@
     const app = document.getElementById('app');
     if (app) observer.observe(app, { childList: true, subtree: true });
     enhancePagers();
+    hideBootSplash();
+  }
+  // Loading screen: stays at least a moment so it does not flash, then fades out once the first screen is drawn.
+  function hideBootSplash() {
+    const splash = document.getElementById('boot-splash'); if (!splash) return;
+    const wait = Math.max(0, 600 - (performance.now ? performance.now() : 0));
+    setTimeout(() => {
+      splash.classList.add('boot-done');
+      setTimeout(() => splash.remove(), 400);
+    }, wait);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.addEventListener('resize', () => { fitScreen(); document.querySelectorAll('.h-pager').forEach(paintDots); });

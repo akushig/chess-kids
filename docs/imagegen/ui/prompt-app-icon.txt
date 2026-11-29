@@ -1,0 +1,7 @@
+Use case: stylized-concept
+Asset type: mobile app launcher icon for a Korean children's chess app (age 5–10). Opaque, full-bleed square.
+Canvas: square, 1024x1024 pixels, fully opaque, the artwork fills the entire square edge to edge (the phone OS will round the corners itself, so do NOT draw rounded corners, a frame, or a border).
+Style: polished glossy 3D-cartoon mobile game icon, same mascot and colour world as reference-lobby.png: the chunky white knight chess piece mascot with big shiny eyes and a tiny red cape.
+Composition: the white knight mascot head-and-shoulders, big and centred, facing slightly left, cheerful smile, a small golden crown or star sparkle near it. Background: bright sky-blue radial gradient (#3aa8f0 family) with a subtle cream and caramel checkerboard floor curving at the bottom. Thick soft dark-navy outline on the mascot. Keep the mascot inside the central 70% (safe zone for circular/squircle masks).
+Readable and recognisable at 48px.
+Constraints: NO text, NO letters, NO numbers, NO logos, NO frame, NO rounded-corner border, NO transparency.

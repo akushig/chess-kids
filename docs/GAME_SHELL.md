@@ -75,3 +75,9 @@ CHESS_BROWSER_EXECUTABLE=<Chromium> npm run test:workshop
 - **버튼 줄 높이 고정**: 성공·실패·끝 등 상황과 관계없이 같은 높이.
 - **회귀 검사** `tests/no-shift-browser.cjs`: 게임 화면 11종 × 4개 화면 크기에서 말 고르기·두기·힌트·체크·안내·실패·설정·되돌리기 등 136가지 상태 변화마다 제목·안내·보드·버튼 줄의 위치와 높이가 1px 넘게 바뀌면 실패. 판 설정 창을 열 때 뒤 화면 모든 요소가 그대로인지는 `tests/game-shell-browser.cjs`가 확인한다.
 - 의도된 예외: 대전이 끝나면 결과 패널이 보드 위로 올라온다(판 보기로 접기). 왕 지키기가 끝나면 버튼이 두 줄에서 한 줄로 줄어든다(아래 끝은 그대로).
+
+## 10. 앱 아이콘 · 로딩 화면 · 잡은 말 날아가기
+
+- **앱 아이콘**: 로비 그림의 흰 나이트(빨간 망토) 얼굴을 Codex로 새로 그렸다(`docs/imagegen/ui/source-app-icon.png`). `icons/icon-192·512.png`, `favicon-32·180·512.png`, `favicon.svg`(작은 그림을 품은 SVG)를 모두 바꿨다. 매니페스트의 바탕·테마 색은 하늘색 `#3aa8f0`, 512 아이콘은 안드로이드 마스크용으로도 쓴다(왕관까지 원 안에 들어옴).
+- **로딩 화면**: 나이트가 L자로 뛰고 검은 폰이 응원하는 그림(`icons/ui/splash.webp`, 원본 `source-splash.png`). `index.html` 안에 바로 그리는 `#boot-splash`(로고 + 움직이는 로딩 바)가 첫 화면이 그려지면 사라진다(최소 0.6초, `hideBootSplash` in `js/app-shell.js`). 가로 화면은 그림을 가운데 두고 양옆을 하늘색으로 잇는다. 아이폰·아이패드 홈 화면 앱용 시작 이미지 14종은 `icons/splash/`(`apple-touch-startup-image`).
+- **잡은 말 날아가기**: 예전에는 다시 그리기 전에 목표를 재고, 줄의 오른쪽 끝으로 날려 보냈다. 그런데 잡은 말은 왼쪽부터 쌓여서 엉뚱한 곳에 나타났다. 이제 다시 그린 뒤 **새로 쌓인 바로 그 자리**(마지막 말)를 재서 그곳으로 날아가고, 크기도 그 자리 크기로 줄어든다. 도착할 때까지 자리는 비워 두고 도착하면 톡 튄다(`captureStart`·`animateCapture` in `js/app-core.js`). 함께 두기의 돌린 위쪽 줄, 두 기기 대전 줄도 같다. 검사: `tests/capture-fly-browser.cjs`.
