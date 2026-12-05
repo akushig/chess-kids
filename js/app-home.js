@@ -17,7 +17,7 @@ function renderHome() {
   document.getElementById('screen-home').innerHTML=`<main class="home-wrap game-lobby">
     <header class="home-topbar hud"><button class="profile-button home-profile" onclick="openFamilySettings()" aria-label="프로필 · 설정 · ${name}"><span class="home-avatar" aria-hidden="true">${profile.icon}</span><span class="hud-who"><span class="home-profile-name">${name}</span><small class="home-title-chip">${title.icon||''} ${title.name}</small></span></button><div class="home-top-actions"><button class="home-chip home-stars hud-stars" onclick="goReward()" aria-label="내 별 ${stars}개와 완료 기록"><span aria-hidden="true">⭐</span><b>${stars}</b></button><button class="hud-gear" onclick="openFamilySettings()" aria-label="설정">${uiIcon('settings',22)}</button></div></header>
     ${notices?`<div class="home-notices">${notices}</div>`:''}
-    <section class="home-hero lobby-stage" aria-labelledby="home-hero-title"><h1 id="home-hero-title" class="game-logo"><span>어린이</span><b>체스</b></h1><p class="lobby-tagline">작은 한 수, 큰 세상</p></section>
+    <section class="home-hero lobby-stage" aria-labelledby="home-hero-title"><h1 id="home-hero-title" class="game-logo"><span>어린이</span><b>체스</b></h1><p class="lobby-tagline">작은 한 수, 큰 세상</p>${skinShowcaseHTML()}</section>
     <div class="lobby-bottom">
       ${quest}
       ${ongoingActivities().length?'<button class="text-button home-saved-all" onclick="openSavedActivities()">하던 놀이 모두 보기</button>':''}
@@ -30,6 +30,36 @@ function renderHome() {
     </div>
     ${browseNav('home')}
     <footer class="app-version">v${APP_VERSION}</footer></main>`;
+  startSkinShowcase();
+}
+// 홈 로비의 '내 말 전시대': 지금 입은 말 세트를 시상대에 세우고, 12종이 한 칸씩 행진하듯 가운데 높은 단에 올라온다.
+const SHOWCASE_PIECES=['wK','wQ','wN','wB','wR','wP','bK','bQ','bN','bB','bR','bP'];
+let showcaseTimer=null,showcaseIndex=0;
+function showcaseSkin(){return typeof workshopSkinVisible==='function'&&workshopSkinVisible(currentSkin)?currentSkin:DEFAULT_SKIN;}
+function showcasePieceName(p){return (p[0]==='w'?'흰 ':'검은 ')+t({K:'pieceKing',Q:'pieceQueen',R:'pieceRook',B:'pieceBishop',N:'pieceKnight',P:'piecePawn'}[p[1]]);}
+function skinShowcaseHTML(){
+  const name=showcaseSkin(),fx=(typeof SPRITE_SKINS!=='undefined'&&SPRITE_SKINS[name]?.effect)||['#ffe6a1','#d3dcf0','✧'],label=t(SKIN_META[name].nameKey);
+  const at=i=>SHOWCASE_PIECES[(showcaseIndex+i+12)%12],slot=(cls,i)=>`<span class="sc-slot ${cls}">${getPieceSVGForSkin(name,at(i),120)}</span>`;
+  const spark=`<i>${fx[2]}</i>`.repeat(4);
+  return `<button type="button" class="skin-showcase" onclick="openSkinDetail(showcaseSkin())" style="--sc1:${fx[0]};--sc2:${fx[1]}" aria-label="내 말 전시대 · ${label} · 눌러서 말 12종 크게 보기"><span class="sc-case" aria-hidden="true"><span class="sc-rays"></span><span class="sc-sparkles">${spark}</span><span class="sc-now">입는 중</span><span class="sc-piece-name">${showcasePieceName(at(0))}</span><span class="sc-podium"><span class="sc-step sc-step-left"></span><span class="sc-step sc-step-right"></span><span class="sc-step sc-step-hero"></span>${slot('sc-left',-1)}${slot('sc-right',1)}${slot('sc-hero',0)}</span></span><span class="sc-plaque"><small>✨ 내 말 전시대</small><b>${label}</b></span></button>`;
+}
+function showcaseMotionOff(){return readData('preferences',{}).motion===false||!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;}
+function startSkinShowcase(){
+  clearInterval(showcaseTimer);showcaseTimer=null;
+  if(showcaseMotionOff()||!document.querySelector('#screen-home .skin-showcase'))return;
+  showcaseTimer=setInterval(()=>{
+    const box=document.querySelector('#screen-home .skin-showcase');
+    if(!box||state.screen!=='home'){clearInterval(showcaseTimer);showcaseTimer=null;return;}
+    if(document.hidden)return;
+    showcaseIndex=(showcaseIndex+1)%12;
+    const name=showcaseSkin(),at=i=>SHOWCASE_PIECES[(showcaseIndex+i+12)%12];
+    [['sc-left',-1],['sc-hero',0],['sc-right',1]].forEach(([cls,i])=>{
+      const el=box.querySelector('.'+cls);if(!el)return;
+      el.innerHTML=getPieceSVGForSkin(name,at(i),120);
+      el.classList.remove('sc-march');void el.offsetWidth;el.classList.add('sc-march');
+    });
+    const label=box.querySelector('.sc-piece-name');if(label)label.textContent=showcasePieceName(at(0));
+  },2600);
 }
 // Each primary entry says what one tap will do: continue its own saved board or begin.
 function homeEntryDetail(kind){
@@ -98,11 +128,11 @@ function openSkinDetail(name, fromWorkshop = false) {
     const pct = Math.min(100, Math.round(allStars / required * 100));
     actionBtn = `<div class="detail-lock-info"><div class="detail-lock-icon">🔒</div><div class="detail-lock-text">${t('skinUnlockAt').replace('{n}', required)}</div><div class="skin-progress-wrap"><div class="skin-progress-bar"><div class="skin-progress-fill" style="width:${pct}%"></div></div><div class="skin-progress-text">⭐ ${allStars} / ${required}</div></div></div>`;
   } else if (isActive) {
-    actionBtn = `<div class="detail-now">✓ 지금 이 말을 쓰고 있어요</div>`;
+    actionBtn = `<div class="detail-now">✓ 지금 이 말을 쓰고 있어요</div>${fromWorkshop ? '' : `<button class="action-btn detail-equip-btn detail-more-btn" onclick="closeActivityDialog(false);goWorkshop('skin')">다른 말도 구경하기</button>`}`;
   } else {
     actionBtn = `<button class="action-btn orange detail-equip-btn" onclick="skinEquipFromDetail('${name}')">이 말 입기</button>`;
   }
-  showActivityDialog(t(meta.nameKey), `<p class="detail-sub">${meta.styleLabel || '무료 · 모션 포함'} · 미리보기예요. 아직 바뀌지 않았어요.</p><div class="detail-grid skin-board-preview" style="border-color:${board.border}">${grid}</div><div class="detail-action">${actionBtn}</div>`,
+  showActivityDialog(t(meta.nameKey), `<p class="detail-sub">${meta.styleLabel || '무료 · 모션 포함'} · ${isActive ? '지금 입고 있는 말이에요.' : '미리보기예요. 아직 바뀌지 않았어요.'}</p><div class="detail-grid skin-board-preview" style="border-color:${board.border}">${grid}</div><div class="detail-action">${actionBtn}</div>`,
     [fromWorkshop ? { label: '공방으로 돌아가기', action: () => {} } : { label: '닫기', action: () => {} }], 'skin-detail-overlay');
 }
 // 미리보기에서 입으면 창을 닫고, 보던 화면(기록·공방·홈)을 그 자리에서 새로 그린다.

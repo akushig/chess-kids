@@ -2448,7 +2448,7 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .royal-mover{z-index:13}
 .royal-victim{z-index:12}
 .royal-mover .royal-piece{filter:drop-shadow(0 5px 4px rgba(30,25,16,.28))}
-.board-cell.selected .royal-piece{animation:royalReady 1.8s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece{animation:royalReady 1.8s ease-in-out infinite}
 @keyframes royalReady{0%,100%{scale:1}50%{scale:1.04 1.02}}
 .royal-impact{position:absolute;z-index:14;pointer-events:none;display:grid;place-items:center}
 .royal-impact::before{content:'';width:46%;height:46%;border:2px solid var(--impact-color,#ffe6a1);border-radius:50%;box-shadow:0 0 12px var(--impact-color,#ffd675),inset 0 0 8px #fff2c8;animation:royalImpact .24s ease-out both}
@@ -2462,11 +2462,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* Character skins use softer, simpler silhouettes and their own movement texture. */
 .royal-piece[data-sprite-skin=crayon],.royal-piece[data-sprite-skin=motors]{filter:drop-shadow(0 1px 0 rgba(40,35,30,.12))}
 .royal-piece[data-sprite-skin=clouds]{filter:drop-shadow(0 2px 3px rgba(137,126,176,.16))}
-.board-cell.selected .royal-piece[data-sprite-skin=plush]{animation:plushSway 1.8s ease-in-out infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=jelly]{animation:jellyWiggle 1.3s ease-in-out infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=crayon]{animation:doodleWiggle 1.4s steps(3,end) infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=motors]{animation:motorIdle .45s ease-in-out infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=clouds]{animation:cloudFloat 2.2s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=plush]{animation:plushSway 1.8s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=jelly]{animation:jellyWiggle 1.3s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=crayon]{animation:doodleWiggle 1.4s steps(3,end) infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=motors]{animation:motorIdle .45s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=clouds]{animation:cloudFloat 2.2s ease-in-out infinite}
 @keyframes plushSway{0%,100%{rotate:-3deg}50%{rotate:3deg;scale:1.03}}
 @keyframes jellyWiggle{0%,100%{scale:1}40%{scale:1.1 .88}70%{scale:.96 1.06}}
 @keyframes doodleWiggle{0%,100%{rotate:-3deg}50%{rotate:3deg;translate:0 -2px}}
@@ -2479,18 +2479,18 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .royal-mover[data-motion=cloud]::after{background:transparent;content:'☁';height:auto;bottom:0;color:var(--motion-color);filter:none;box-shadow:none;font-size:1rem}
 @keyframes royalImpact{from{scale:.35;opacity:1}to{scale:1.6;opacity:0}}
 @keyframes royalSpark{from{scale:.7;opacity:1;rotate:0deg}to{scale:1.4;opacity:0;rotate:35deg}}
-@media(prefers-reduced-motion:reduce){.board-cell.selected .royal-piece{animation:none}}
-.reduced-motion .board-cell.selected .royal-piece{animation:none}
+@media(prefers-reduced-motion:reduce){:is(.board-cell.selected,.sc-hero) .royal-piece{animation:none}}
+.reduced-motion :is(.board-cell.selected,.sc-hero) .royal-piece{animation:none}
 
 /* Graphic media keep their own edges and material, including during movement. */
 .royal-piece[data-sprite-skin=pixel],.royal-piece[data-sprite-skin=pixel] image{image-rendering:pixelated;filter:none}
 .royal-piece[data-sprite-skin=ink],.royal-piece[data-sprite-skin=tangram],.royal-piece[data-sprite-skin=comic]{filter:drop-shadow(0 1px 1px rgba(30,30,35,.12))}
 .royal-piece[data-sprite-skin=neon]{filter:none}
-.board-cell.selected .royal-piece[data-sprite-skin=pixel]{animation:pixelBob .9s steps(2,end) infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=neon]{animation:neonBreathe 2s ease-in-out infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=ink]{animation:inkSway 3s ease-in-out infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=tangram]{animation:pixelBob 1.6s steps(2,end) infinite}
-.board-cell.selected .royal-piece[data-sprite-skin=comic]{animation:comicReady 1.5s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=pixel]{animation:pixelBob .9s steps(2,end) infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=neon]{animation:neonBreathe 2s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=ink]{animation:inkSway 3s ease-in-out infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=tangram]{animation:pixelBob 1.6s steps(2,end) infinite}
+:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin=comic]{animation:comicReady 1.5s ease-in-out infinite}
 @keyframes pixelBob{0%,100%{translate:0 0}50%{translate:0 -2px}}
 @keyframes neonBreathe{0%,100%{opacity:.85}50%{opacity:1}}
 @keyframes inkSway{0%,100%{rotate:-1deg}50%{rotate:1deg}}
@@ -2500,5 +2500,5 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .royal-mover[data-motion=ink]::after{height:6%;width:60%;rotate:-12deg;filter:none;border-radius:80% 20% 70% 30%}
 .royal-mover[data-motion=tangram]::after{height:12%;width:12%;rotate:45deg;border-radius:0;filter:none}
 .royal-mover[data-motion=comic]::after{width:45%;height:45%;bottom:3%;filter:none;clip-path:polygon(50% 0,60% 30%,90% 8%,75% 40%,100% 50%,72% 60%,90% 92%,60% 75%,50% 100%,40% 72%,8% 92%,25% 60%,0 50%,28% 40%,10% 8%,40% 28%)}
-@media(prefers-reduced-motion:reduce){.board-cell.selected .royal-piece[data-sprite-skin]{animation:none}}
-.reduced-motion .board-cell.selected .royal-piece[data-sprite-skin]{animation:none}
+@media(prefers-reduced-motion:reduce){:is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin]{animation:none}}
+.reduced-motion :is(.board-cell.selected,.sc-hero) .royal-piece[data-sprite-skin]{animation:none}

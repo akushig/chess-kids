@@ -49,6 +49,21 @@ async function piecesInside(page){
     }
     checks.push(`${width}x${height} ${label}`);
    }
+   // Home lobby shows off the pieces being worn: inside the stage, not covering the logo or menus, tap opens the 12-piece view.
+   await page.evaluate(()=>{setSkin('cosmic');showScreen('home');renderHome();});await page.waitForTimeout(80);
+   const show=await page.evaluate(()=>{const box=r=>r.getBoundingClientRect(),hit=(a,b)=>a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1;
+    const sc=document.querySelector('#screen-home .skin-showcase'),st=box(document.querySelector('#screen-home .lobby-stage')),r=box(sc);
+    return {label:sc.querySelector('.sc-plaque b').textContent,skin:sc.querySelector('.sc-hero svg').dataset.spriteSkin,inside:r.top>=st.top-1&&r.bottom<=st.bottom+1&&r.right<=innerWidth,
+     logo:hit(r,box(document.querySelector('#screen-home .game-logo'))),menu:hit(r,box(document.querySelector('#screen-home .lobby-bottom'))),h:r.height,stage:st.height};});
+   assert.equal(show.skin,'cosmic',`${width}x${height} showcase wears the current skin`);
+   assert.equal(show.label,'우주 탐사대',`${width}x${height} showcase names the current skin`);
+   assert.ok(show.inside&&!show.logo&&!show.menu,`${width}x${height} showcase fits the lobby stage without covering logo or menus ${JSON.stringify(show)}`);
+   assert.ok(show.h>=Math.min(120,show.stage*.8),`${width}x${height} showcase is big enough to enjoy (${show.h} in a ${show.stage}px stage)`);
+   await page.locator('#screen-home .skin-showcase').click();
+   assert.equal(await page.locator('#skin-detail-overlay .detail-piece').count(),12,'showcase opens the 12-piece view');
+   await page.getByRole('button',{name:'다른 말도 구경하기'}).click();
+   assert.equal(await page.evaluate(()=>state.screen),'workshop','showcase view leads to the workshop to see other pieces');
+   await page.evaluate(()=>setSkin('royal'));
    // Face to face: the black side is turned around and must still show every piece.
    await page.evaluate(()=>{playStart({mode:'friend',face:true});state.play.mode='friend';state.play.face=true;renderPlay();});
    assert.ok(await page.locator('#screen-play .chess-board.face-to-face').count(),'face-to-face board');
@@ -113,6 +128,6 @@ async function piecesInside(page){
   }
   assert.deepEqual(errors,[],'no browser errors');
   fs.writeFileSync(`${output}/results.json`,JSON.stringify({checks,errors},null,2));
-  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, turned pieces visible, sheets close, saved cards fit, knight board, skin preview, page buttons.`);
+  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, home piece showcase, turned pieces visible, sheets close, saved cards fit, knight board, skin preview, page buttons.`);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
