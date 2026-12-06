@@ -101,7 +101,7 @@ function requestActivityUndo() {
 
 function noteHelp(level=1){state.supportLevel=Math.max(state.supportLevel||0,level);}
 function finishLinks(action='goMiniMenu()',label='다른 놀이 보기',extra=''){
-  const copy={knight:'ㄴ 모양 점프로 길을 찾았어요.',collector:'말의 움직임을 이어 별을 모두 모았어요.',bomb:'움직일 순서를 계획해 목표를 찾았어요.',defense:'다음 발자국을 살펴 성을 지켰어요.',survival:'현재와 다음 공격을 피해 왕을 지켰어요.',puzzle:PUZZLES[state.puzzleIndex]?.learning?.skill+'을 발견했어요.'};
+  const copy={knight:'ㄴ 모양 점프로 길을 찾았어요.',collector:'말의 움직임을 이어 별을 모두 모았어요.',bomb:'움직일 순서를 계획해 목표를 찾았어요.',defense:'다음 발자국을 살펴 성을 지켰어요.',survival:'지금과 다음 공격을 피해 왕을 지켰어요.',puzzle:'‘'+PUZZLES[state.puzzleIndex]?.learning?.skill+'’ 한 수를 찾았어요.'};
   return `<section class="completion-summary"><h3>✓ 완료!</h3><p>${copy[state.activeKind]||'끝까지 해냈어요.'} ${state.supportLevel?'도움과 함께 성공!':''}</p><div class="finish-actions"><button class="action-btn green" onclick="${action}">${label}</button><button class="action-btn secondary" onclick="leaveActivity();showScreen('home');renderHome()">여기까지</button></div>${extra}<button class="text-button" onclick="goReward()">⭐ 내 성장과 꾸미기 보기</button></section>`;
 }
 
@@ -180,7 +180,7 @@ function recommendedActivity(){
  }
  if(saved?.complete&&saved.kind==='puzzle'){
   const last=PUZZLES[saved.snapshot.values.puzzleIndex],next=PUZZLES.find(p=>p.level===last.level&&!progressLedger().puzzles[p.id]);
-  if(next)return {action:`openPuzzleScene('${next.id}')`,title:'같은 기술, 새로운 장면',description:last.learning.skill+'을 다른 배치에서도 찾아봐요.'};
+  if(next)return {action:`openPuzzleScene('${next.id}')`,title:'같은 기술, 새로운 장면',description:`‘${last.learning.skill}’를 새 장면에서도 찾아봐요.`};
   return {action:last.level===5?'enterActivity(\'survival\')':'enterActivity(\'defense\')',title:'발견한 수로 놀기',description:'방금 익힌 기술을 움직이는 놀이에서 써봐요.'};
  }
  if(saved?.complete&&saved.kind==='knight'){
@@ -239,7 +239,7 @@ function learningSummary(){
   for(const key of PIECE_ORDER){const ms=MISSIONS[key],done=ms.filter(m=>(p.missions[m.id]||0)>0);if(!done.length)continue;
     rows.push({label:t(PIECE_NAMES[key])+' 움직임',count:done.length,total:ms.filter(m=>!m.optional).length,independent:done.filter(m=>p.completions?.[m.id]?.independent).length,assisted:done.filter(m=>p.completions?.[m.id]?.assisted).length,joint:done.filter(m=>p.completions?.[m.id]?.joint).length});
   }
-  for(const [level,label] of [[2,'말 잡기'],[5,'왕 안전'],[1,'체크메이트'],[3,'동시 공격'],[4,'두 수 계획']]){
+  for(const [level,label] of [[2,'말 잡기'],[5,'왕 구하기'],[1,'한 수 체크메이트'],[3,'동시에 노리기'],[4,'두 수 체크메이트']]){
     const done=PUZZLES.filter(m=>m.level===level&&p.puzzles[m.id]);if(done.length)rows.push({label,count:done.length,total:PUZZLES.filter(m=>m.level===level).length,independent:done.filter(m=>p.completions?.[m.id]?.independent).length,assisted:done.filter(m=>p.completions?.[m.id]?.assisted).length,joint:0});
   }
   const mini=Object.keys(p.completions||{}).filter(id=>p.mini[id]);

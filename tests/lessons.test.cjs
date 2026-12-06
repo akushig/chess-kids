@@ -164,7 +164,7 @@ test('새 12개 수업: 판마다 함정은 상대의 실제 응수나 목표 �
 test('무한 연습: 단계를 고르면 시드로 정해진 새 판을 만들고, 힌트는 자유, 연속 기록·단계별 기록이 남고, 저장·복원·변조 거부가 된다',()=>{
  const {run,timers,elements,storage}=load();
  run("globalThis.dialogs=[];showActivityDialog=(title,html,actions)=>{dialogs.push({title,html,labels:actions.map(a=>a.label)});};lessonDrillDialog('fork-v1')");
- let d=J(run,'dialogs.at(-1)');assert.equal(d.title,'11. 포크(양수겸장) · 무한 연습');assert.equal((d.html.match(/class="lesson-drill-tier[ "]/g)||[]).length,5);assert.match(d.html,/매번 새 판/);
+ let d=J(run,'dialogs.at(-1)');assert.equal(d.title,'11. 포크 · 한꺼번에 노리기 · 무한 연습');assert.equal((d.html.match(/class="lesson-drill-tier[ "]/g)||[]).length,5);assert.match(d.html,/매번 새 판/);
  run("startLessonDrill('fork-v1',0,12345)");assert.equal(run('state.lesson.phase'),'loading');assert.match(html(elements),/새 판을 만들고 있어요/);assert.match(html(elements),/판 #/);
  flush(timers);assert.equal(run('state.lesson.phase'),'choose');const fen=run('state.lesson.fen');assert.ok(fen);
  assert.equal(run("lgLevelFromFen('fork-v1',0,state.lesson.fen)!==null"),true,'단계 조건을 통과한 판');assert.match(html(elements),/∞ 첫걸음 · 연속 0/);assert.match(html(elements),new RegExp('판 #'+run('lgSeedCode(12345)')));

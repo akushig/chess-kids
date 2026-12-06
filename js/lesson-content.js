@@ -49,7 +49,7 @@ const LESSON_CATALOG = [
   { id: 'stalemate-v1', version: 1, unit: 'check', kind: 'stalemate', title: '스테일메이트 피하기',
     skill: '이기고 있을 때도 상대 킹이 움직일 곳을 남겨요',
     learned: '상대가 둘 곳이 없는데 체크가 아니면 비겨요(스테일메이트). 이기고 있을수록 상대 킹의 칸을 세어 봐요.' },
-  { id: 'fork-v1', version: 1, unit: 'tactic', kind: 'tactic', shape: 'fork', title: '포크(양수겸장)',
+  { id: 'fork-v1', version: 1, unit: 'tactic', kind: 'tactic', shape: 'fork', title: '포크 · 한꺼번에 노리기',
     skill: '말 하나로 상대 말 두 개를 한꺼번에 노려요',
     learned: '한 말로 두 말을 함께 노리면 상대는 하나만 구할 수 있어요. 나이트와 퀸이 포크를 잘해요.' },
   { id: 'pin-v1', version: 1, unit: 'tactic', kind: 'tactic', shape: 'pin', title: '핀',

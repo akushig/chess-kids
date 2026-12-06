@@ -67,7 +67,7 @@ function renderBomb() {
   let msg;
   if (bm.clear) msg=`<div class="status-msg success">${t('bombClear')}</div>`;
   else if (bm.failed) msg=`<div class="status-msg fail">${t('bombExploded')}</div>`;
-  else msg=`<div class="status-msg">${(bm.challenge?'각 목표의 숫자가 0이 되기 전에 도착해요. 가까운 마감부터 살펴요.':'이동 수 제한 없이 목표까지 가봐요.')}</div>`;
+  else msg=`<div class="status-msg">${(bm.challenge?'과녁의 숫자가 0이 되기 전에 도착해요. 숫자가 작은 과녁부터 가요.':'이동 수 제한 없이 목표까지 가봐요.')}</div>`;
 
   const remaining = bm.bombs.filter(b=>!b.defused);
   const minTimer = remaining.length > 0 ? Math.min(...remaining.map(b=>b.timer)) : 0;

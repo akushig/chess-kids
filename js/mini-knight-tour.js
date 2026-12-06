@@ -351,7 +351,7 @@ function renderKnightTour() {
   const active = !kt.clear && !kt.stuck;
   renderGameScreen('screen-mini', `
     <div class="screen-wrap kt-screen">
-      <div class="screen-header kt-header">${ktBackButton()}<h2>나이트 투어</h2><span class="kt-subtitle">${subtitle}</span></div>
+      <div class="screen-header kt-header">${ktBackButton()}<h2>기사의 여행</h2><span class="kt-subtitle">${subtitle}</span></div>
       <div class="kt-mode-nav" role="group" aria-label="탐험 목표">${[['walk', '산책'], ['explore', '탐험'], ['tour', '투어'], ['puzzle', '규칙 문제']].map(([mode, label]) => `<button aria-pressed="${kt.mode === mode}" onclick="${mode === 'puzzle' ? 'goKnightPuzzles()' : `ktSelectMode('${mode}')`}">${label}</button>`).join('')}</div>
       <div class="kt-toolbar">
         ${puzzle ? `<span class="kt-board-size">${puzzle.title} · ${kt.size}×${kt.size}</span>` : kt.mode === 'tour' ? `<div class="kt-size-picker" role="group" aria-label="보드 크기">${KNIGHT_TOUR_LEVELS.map((level, i) => `<button aria-label="${level.label} 판" aria-pressed="${i === kt.levelIdx}" onclick="ktSelectSize(${i})">${level.label}</button>`).join('')}</div>` : '<span class="kt-board-size">' + kt.size + '×' + kt.size + ' 판</span>'}

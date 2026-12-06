@@ -384,6 +384,6 @@ const PUZZLES = [
   {id:'mate-two-b-v1',level:4,type:'checkmate2',fen:'1k6/6Q1/8/2K5/8/8/8/8 w - - 0 1'},
   {id:'mate-two-c-v1',level:4,type:'checkmate2',fen:'6Q1/8/8/8/8/8/7k/4K3 w - - 0 1'},
 ].map(p => ({...p,board:boardFromFEN(p.fen),turn:'w',desc:{
-  ko:({capture:'표시된 상대 말을 잡아요.',escape:'왕을 안전하게 해요. 피하거나, 잡거나, 막아 보세요.',checkmate:'상대 왕이 피할 수 없게 해요.',fork:'한 말로 상대 왕과 다른 말을 동시에 노려요.',checkmate2:'내 말 두 번으로 체크메이트! 상대가 어떻게 움직여도 해낼 수 있어요.'})[p.type],
+  ko:({capture:'표시된 상대 말을 잡아요.',escape:'왕을 안전하게 해요. 피하거나, 잡거나, 막아 보세요.',checkmate:'상대 왕을 공격하고, 도망갈 칸도 없게 해요.',fork:'한 말로 상대 왕과 다른 말을 동시에 노려요.',checkmate2:'내가 두 번 두어서 체크메이트! 상대가 어디로 가도 잡히는 첫 수를 찾아요.'})[p.type],
   en:({capture:'Capture the marked piece.',escape:'Make your king safe: move, capture, or block.',checkmate:'Checkmate the king.',fork:'Attack the king and another piece at once.',checkmate2:'Force checkmate in two of your moves.'})[p.type]
 }}));

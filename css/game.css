@@ -1008,3 +1008,7 @@ details.setup-disclosure > .sheet-body, details.game-options > .sheet-body, deta
 .play-setup-screen .play-mode, .play-setup-screen .play-mode.play-mode-net { justify-content:center; align-items:center; text-align:center; }
 .play-setup-screen .play-mode-text { align-items:center; text-align:center; width:100%; }
 .play-setup-screen .play-mode-text strong, .play-setup-screen .play-mode-text small { word-break:keep-all; max-width:100%; }
+/* 코치 빈 화면: 안내 글이 카드 가장자리에 붙지 않게 */
+.coach-screen > .lesson-course { padding:14px 16px; }
+.coach-screen > .lesson-course h3 { margin:0 0 6px; }
+.coach-screen > .lesson-course p { margin:0; line-height:1.55; }

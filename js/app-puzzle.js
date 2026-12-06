@@ -1,11 +1,12 @@
 // Situation challenges use actual goals, not one hard-coded sequence.
 const PUZZLE_LEVELS = [
-  {level:2,name:{ko:'말 잡기',en:'Capture'}},
-  {level:5,name:{ko:'왕 구하기',en:'Rescue the king'}},
-  {level:1,name:{ko:'한 수 체크메이트',en:'Mate in one'}},
-  {level:3,name:{ko:'동시에 노리기',en:'Fork'}},
-  {level:4,name:{ko:'두 수 체크메이트 · 도전',en:'Mate in two · Challenge'}},
+  {level:2,name:{ko:'말 잡기',en:'Capture'},hint:'표시된 상대 말을 잡아요'},
+  {level:5,name:{ko:'왕 구하기',en:'Rescue the king'},hint:'공격받는 내 왕을 구해요'},
+  {level:1,name:{ko:'한 수 체크메이트',en:'Mate in one'},hint:'한 번에 상대 왕을 가둬요'},
+  {level:3,name:{ko:'동시에 노리기',en:'Fork'},hint:'말 하나로 둘을 노려요'},
+  {level:4,name:{ko:'두 수 체크메이트 · 도전',en:'Mate in two · Challenge'},hint:'두 번 만에 왕을 가둬요'},
 ];
+function puzzleLevelName(level){const l=PUZZLE_LEVELS.find(x=>x.level===level);return (l?.name[currentLang]||l?.name.ko||'').replace(' · 도전','');}
 const puzzleSearchCache = new Map();
 function puzzleMoveAchieves(before, after, move, puzzle) {
   const [fr,fc,tr,tc]=move;
@@ -38,7 +39,7 @@ function puzzleWinningMoves(game,puzzle,remaining=1) {
 function goPuzzleLevelSelect(){showScreen('puzzle');renderPuzzleLevelSelect();}
 function renderPuzzleLevelSelect(){
   leaveActivity();
-  document.getElementById('screen-puzzle').innerHTML=`<div class="screen-wrap"><div class="screen-header"><button class="back-btn" onclick="goMiniMenu()">← 놀이터</button><h2>한 수 발견</h2></div><p class="section-note">잡기부터 왕 구하기까지, 한 장면씩 해봐요.</p>${savedActivityCard('puzzle')}<div class="content-cards choice-list puzzle-level-list">${PUZZLE_LEVELS.map((l,i)=>{const list=PUZZLES.filter(p=>p.level===l.level),done=list.filter(p=>progressLedger().puzzles[p.id]).length;return `<button class="content-card choice-card puzzle-level-card" onclick="requestNewActivity('puzzle',()=>goPuzzleLevel(${l.level}))"><span class="choice-icon" aria-hidden="true">${['🎯','🛟','👑','🍴','🏆'][i]}</span><span class="choice-text"><strong>${l.name[currentLang]||l.name.ko}</strong><span>${done?`${done}/${list.length} 해결`:`${list.length}개 장면`} · 기본과 반대 배치</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>`;}).join('')}</div></div>`;
+  document.getElementById('screen-puzzle').innerHTML=`<div class="screen-wrap"><div class="screen-header"><button class="back-btn" onclick="goMiniMenu()">← 놀이터</button><h2>한 수 발견</h2></div><p class="section-note">잡기부터 왕 구하기까지, 한 장면씩 해봐요.</p>${savedActivityCard('puzzle')}<div class="content-cards choice-list puzzle-level-list">${PUZZLE_LEVELS.map((l,i)=>{const list=PUZZLES.filter(p=>p.level===l.level),done=list.filter(p=>progressLedger().puzzles[p.id]).length;return `<button class="content-card choice-card puzzle-level-card" onclick="requestNewActivity('puzzle',()=>goPuzzleLevel(${l.level}))"><span class="choice-icon" aria-hidden="true">${['🎯','🛟','👑','🍴','🏆'][i]}</span><span class="choice-text"><strong>${l.name[currentLang]||l.name.ko}</strong><span>${done?`${done}/${list.length} 해결`:`${list.length}개 장면`} · ${l.hint}</span></span><span class="choice-arrow" aria-hidden="true">›</span></button>`;}).join('')}</div></div>`;
 }
 function openPuzzleScene(id){const index=PUZZLES.findIndex(p=>p.id===id);if(index<0)return;showScreen('puzzle');state.puzzleIndex=index;state.puzzleLevel=PUZZLES[index].level;renderPuzzle();}
 function goPuzzleLevel(level){showScreen('puzzle');state.puzzleLevel=level;state.puzzleIndex=PUZZLES.findIndex(p=>p.level===level);renderPuzzle();}
@@ -65,7 +66,7 @@ function renderPuzzleBoard(){
     if(pc?.[1]==='K'&&(g.status==='check'||g.status==='checkmate')&&pc[0]===g.turn)cls+=' danger-cell';
     cells+=`<div class="${cls}" onclick="puzzleClick(${r},${c})">${pc?getPieceSVG(pc):''}${p.target?.[0]===r&&p.target?.[1]===c&&!state.puzzleSolved?'<span class="target-badge" aria-label="잡을 목표 말">⚑</span>':''}</div>`;
   }
-  renderGameScreen('screen-puzzle', `<div class="screen-wrap"><div class="screen-header"><button class="back-btn" onclick="state.puzzleRun++;renderPuzzleLevelSelect()">← 장면 고르기</button><h2>${p.learning.skill} ${pos+1}/${group.length}${p.variation?' · 반대 배치':''}</h2></div>
+  renderGameScreen('screen-puzzle', `<div class="screen-wrap"><div class="screen-header"><button class="back-btn" onclick="state.puzzleRun++;renderPuzzleLevelSelect()">← 장면 고르기</button><h2>${puzzleLevelName(p.level)} ${pos+1}/${group.length}</h2></div>
     <div class="status-msg ${state.puzzleSolved?'success':''}" role="status">${state.puzzleSolved?({capture:'목표 말을 잡았어요! ✓ 완료 도장',escape:'왕을 안전하게 했어요! ✓ 완료 도장',fork:'왕과 다른 말을 동시에 노리고 있어요! ✓ 완료 도장',checkmate:'왕이 공격받고 피할 수도 없어요. 체크메이트! ✓',checkmate2:'어떤 응수에도 메이트를 만들었어요! ✓'})[p.type]:p.desc[currentLang]||p.desc.ko}</div>
     <div class="chess-board">${cells}</div><div class="mission-speech" aria-live="polite">${state.puzzleWaiting?'상대가 움직여요. 잠깐 살펴봐요.':''}</div>
     <div class="mission-actions">${!state.puzzleSolved?`<button class="icon-btn" onclick="puzzleUndo()" ${!state.actionHistory?.length||state.puzzleWaiting?'disabled':''}>↶ 되돌리기</button><button class="icon-btn" onclick="puzzleHint()" ${state.puzzleWaiting?'disabled':''}>💡 한 수 보기</button>`:''}<button class="icon-btn" onclick="requestNewActivity('puzzle',renderPuzzle)">🔄 다시</button></div>

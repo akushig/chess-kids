@@ -78,4 +78,4 @@ for(const p of [...PUZZLES]){
  const fen=placement+' w - - 0 1';
  PUZZLES.push({...p,id:p.id+'-mirror',fen,board:boardFromFEN(fen),target:p.target?[p.target[0],7-p.target[1]]:undefined,variation:true});
 }
-for(const p of PUZZLES)p.learning={skill:({capture:'말 잡기',escape:'왕 안전',fork:'동시 공격',checkmate:'체크메이트',checkmate2:'두 수 계획'})[p.type],prerequisites:p.level===2?['기물 이동']:['기물 이동','말 잡기'],newRule:p.desc.ko,planning:p.type==='checkmate2'?2:1,recovery:'되돌리거나 한 수 도움으로 다시 살펴요.'};
+for(const p of PUZZLES)p.learning={skill:({capture:'말 잡기',escape:'왕 구하기',fork:'동시에 노리기',checkmate:'체크메이트',checkmate2:'두 수 체크메이트'})[p.type],prerequisites:p.level===2?['기물 이동']:['기물 이동','말 잡기'],newRule:p.desc.ko,planning:p.type==='checkmate2'?2:1,recovery:'되돌리거나 한 수 도움으로 다시 살펴요.'};
