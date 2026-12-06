@@ -156,7 +156,7 @@ test('잠금 미리보기: 무료 주제는 열리고, 다른 주제는 처음 3
   h.run("courseDrillDialog('eg-krk')"); assert.match(J(h.run, 'dialogs.at(-1)').html, /승급 과정 2단계/);
   h.run("courseTestDialog('stage1')"); assert.match(J(h.run, 'dialogs.at(-1)').title, /보호자와 함께/);
   h.run("goCourse()"); assert.match(h.elements.get('screen-course').innerHTML, /앱 잠금 미리보기 중/);
-  const p = load(); p.run('goCourse()'); assert.match(p.elements.get('screen-course').innerHTML, /웹 미리보기/); assert.equal(p.run("courseLevelOpen(courseTopic('m2-quiet'),14)"), true);
+  const p = load(); p.run('goCourse()'); assert.doesNotMatch(p.elements.get('screen-course').innerHTML, /웹 미리보기/, '어른용 안내는 아이 화면에 없다'); assert.equal(p.run("courseLevelOpen(courseTopic('m2-quiet'),14)"), true);
 });
 
 test('승급 시험: 처음 보는 판 5개를 힌트 없이 한 번씩, 4개 이상 성공하면 통과·수료증. 중간 판은 다시 둘 수 없다', () => {

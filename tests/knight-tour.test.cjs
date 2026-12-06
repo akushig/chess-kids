@@ -10,7 +10,7 @@ test('new learners enter a short walk, with the familiar alert control above the
   assert.equal(run('state.kt.mode'), 'walk');
   const html = elements.get('screen-mini').innerHTML;
   assert.ok(html.indexOf('id="kt-branch-alert"') < html.indexOf('chess-board'));
-  assert.match(html, /갈림길 알림/);
+  assert.match(html, /막힌 길 알림/);
   assert.doesNotMatch(html, /시범|한 점프 보기|다른 시작점 켜짐/);
   assert.equal(run('getKnightTourSettings().branchWarn'), true);
 });

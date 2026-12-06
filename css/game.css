@@ -1012,3 +1012,11 @@ details.setup-disclosure > .sheet-body, details.game-options > .sheet-body, deta
 .coach-screen > .lesson-course { padding:14px 16px; }
 .coach-screen > .lesson-course h3 { margin:0 0 6px; }
 .coach-screen > .lesson-course p { margin:0; line-height:1.55; }
+/* 원정대·팀 체스·장면 대전의 난이도: 숫자 버튼 10개(대전 설정과 같은 모양) + 고른 단계 이름 */
+.content-level-picker { display:flex; flex-direction:column; gap:6px; }
+.content-level-title { font-family:var(--g-font); font-size:1.05rem; color:var(--g-ink); }
+.content-level-buttons { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; }
+.content-level-buttons button { min-height:44px; border:3px solid var(--g-line); border-radius:14px; background:#fff; box-shadow:0 3px 0 var(--g-line); font-family:var(--g-font); font-size:1.15rem; color:var(--g-ink); cursor:pointer; }
+.content-level-buttons button[aria-pressed=true] { background:var(--g-green); color:#fff; }
+#content-level-name { margin:0; padding:4px 10px; border-radius:10px; background:#eef1fb; font-size:.82rem; font-weight:700; color:var(--g-ink); }
+@media (min-width:700px) { .content-level-buttons { grid-template-columns:repeat(10,minmax(0,1fr)); } }

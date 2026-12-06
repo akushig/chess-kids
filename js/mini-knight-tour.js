@@ -259,7 +259,7 @@ function renderKnightPuzzles() {
       return `<button class="kp-card" onclick="openKnightPuzzle('${p.id}')">${ktPuzzlePreview(p)}<span class="kp-text"><strong>${i + 1}. ${p.title}</strong><small>${KNIGHT_PUZZLE_STAGES[p.stage]} · ${p.size}×${p.size} · ${p.size * p.size - p.blocked.length}칸${p.marks.length ? ' · 표식 ' + p.marks.length + '개' : ''}</small>${status ? `<b class="kp-status">${status}</b>` : ''}</span></button>`;
     }).join('')}</div><div class="pager-dots"></div></section>`;
   }).join('');
-  document.getElementById('screen-mini').innerHTML = `<div class="screen-wrap"><div class="screen-header">${ktBackButton(false)}<h2>규칙 문제</h2></div><p class="section-note">새 규칙이 있는 판 10개예요. 되돌리기·힌트·갈림길 알림을 그대로 쓸 수 있어요.</p>${groups}</div>`;
+  document.getElementById('screen-mini').innerHTML = `<div class="screen-wrap"><div class="screen-header">${ktBackButton(false)}<h2>규칙 문제</h2></div><p class="section-note">새 규칙이 있는 판 10개예요. 되돌리기·힌트·막힌 길 알림을 그대로 쓸 수 있어요.</p>${groups}</div>`;
 }
 
 function knightGoalPath(kt = state.kt) {
@@ -355,7 +355,7 @@ function renderKnightTour() {
       <div class="kt-mode-nav" role="group" aria-label="탐험 목표">${[['walk', '산책'], ['explore', '탐험'], ['tour', '투어'], ['puzzle', '규칙 문제']].map(([mode, label]) => `<button aria-pressed="${kt.mode === mode}" onclick="${mode === 'puzzle' ? 'goKnightPuzzles()' : `ktSelectMode('${mode}')`}">${label}</button>`).join('')}</div>
       <div class="kt-toolbar">
         ${puzzle ? `<span class="kt-board-size">${puzzle.title} · ${kt.size}×${kt.size}</span>` : kt.mode === 'tour' ? `<div class="kt-size-picker" role="group" aria-label="보드 크기">${KNIGHT_TOUR_LEVELS.map((level, i) => `<button aria-label="${level.label} 판" aria-pressed="${i === kt.levelIdx}" onclick="ktSelectSize(${i})">${level.label}</button>`).join('')}</div>` : '<span class="kt-board-size">' + kt.size + '×' + kt.size + ' 판</span>'}
-        <label class="kt-alert-toggle"><span>갈림길 알림</span><input id="kt-branch-alert" type="checkbox" role="switch" ${settings.branchWarn ? 'checked' : ''} onchange="ktToggleOption('branchWarn')"><span class="kt-switch-track" aria-hidden="true"></span></label>
+        <label class="kt-alert-toggle"><span>막힌 길 알림</span><input id="kt-branch-alert" type="checkbox" role="switch" ${settings.branchWarn ? 'checked' : ''} onchange="ktToggleOption('branchWarn')"><span class="kt-switch-track" aria-hidden="true"></span></label>
       </div>
       <div class="kt-progress"><span>${progress}</span><span class="kt-turn">${kt.family ? kt.player === 0 ? '🧒 내 차례' : '🧑 가족 차례' : kt.moveCount + '번 점프'}</span></div>
       ${kt.mode !== 'walk' ? `<progress class="kt-progress-bar" max="${kt.visitGoal}" value="${kt.visited}" aria-label="방문한 칸"></progress>` : ''}
