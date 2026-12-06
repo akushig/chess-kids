@@ -19,31 +19,30 @@ const SMALL='3rk3/2ppp3/8/8/8/8/2PPP3/3RK3 w - - 0 1';
   const boardDoc=()=>ev(()=>{const r=document.querySelector('.screen.active .chess-board').getBoundingClientRect();return {x:r.x,y:r.y+scrollY,width:r.width,height:r.height};});
   const same=(a,b,label)=>{for(const k of ['x','y','width','height'])assert.ok(Math.abs(a[k]-b[k])<.6,`${w} ${label} board ${k}: ${a[k]} -> ${b[k]}`);};
   const home=async()=>{await ev(()=>{leaveActivity();showScreen('home');renderHome();scrollTo(0,0);});};
-  const primary=name=>name==='체스 대전'?page.locator('#screen-home .hero-play'):name==='기사의 여행'?page.locator('#screen-home .knight-spotlight'):page.locator('#screen-study .study-card').filter({hasText:name});
+  const primary=name=>name==='체스 대전'?page.locator('#screen-home .hero-play'):name==='기사의 여행'?page.locator('#screen-mini .playground-tile').filter({hasText:'기사의 여행'}):page.locator('#screen-study .study-card').filter({hasText:name});
   const config=()=>ev(()=>playConfigOf(state.play));
   const position=()=>ev(()=>state.game.positionKey());
   // Mate with real taps after placing a known position into the current game.
   async function mateWithClicks(){await ev(fen=>{state.game=ChessGame.fromFEN(fen);state.game.selected=null;renderPlay();},WIN);await cells().nth(22).click();await cells().nth(14).click();await dialog().waitFor();}
 
   // --- A-1: a first visit reaches each purpose with one tap; everything else is still there. ---
-  for(const name of ['체스 대전','기사의 여행'])assert.equal(await primary(name).count(),1,name);
+  assert.equal(await primary('체스 대전').count(),1);assert.equal(await page.locator('#screen-home .home-destinations .destination-card').count(),2);assert.equal(await page.locator('#screen-home .quest-card').count(),1);
   assert.equal(await page.locator('#screen-home .experience-picker, #screen-home .resume-card').count(),0,'no duplicate start picker on a first visit');
   assert.ok((await primary('체스 대전').boundingBox()).y+40<viewport.height,'primary entries start above the fold');
   await noOverflow('home');await page.screenshot({path:`${output}/home-first-${w}.png`,fullPage:true,animations:'disabled'});
 
-  await primary('기사의 여행').click();assert.equal(await ev(()=>state.activeKind),'knight');assert.equal(await ev(()=>state.kt.mode),'walk');
+  await page.locator('#screen-home .destination-games').click();await primary('기사의 여행').click();assert.equal(await ev(()=>state.activeKind),'knight');assert.equal(await ev(()=>state.kt.mode),'walk');
   assert.equal(await page.locator('.kt-mode-nav button').count(),4,'goal choice (walk, explore, tour, rule puzzles) is on the knight screen');assert.equal(await ev(()=>Object.keys(progressLedger().missions).length),0,'no lesson required');
   await page.locator('#screen-mini .board-cell.move-hint').first().click();await page.waitForFunction(()=>!state.animating);
-  const knight=await ev(()=>JSON.stringify([state.kt,state.actionHistory]));
-  await page.getByRole('button',{name:'← 홈',exact:true}).click();assert.match(await primary('기사의 여행').innerText(),/▶ 이어하기/);
-  await primary('기사의 여행').click();assert.equal(await ev(()=>JSON.stringify([state.kt,state.actionHistory])),knight,'menu re-entry keeps board, moves and undo');
-  await page.getByRole('button',{name:/되돌리기/}).click();assert.equal(await ev(()=>state.kt.moveCount),0);await noOverflow('knight');
+  await page.getByRole('button',{name:'← 놀이터',exact:true}).click();assert.doesNotMatch(await primary('기사의 여행').innerText(),/이어하기/,'short games never advertise a continue');
+  assert.equal(await ev(()=>readData('sessions',{}).knight.history.length),1,'the board is stored');
+  await primary('기사의 여행').click();assert.equal(await ev(()=>state.actionHistory.length),0,'menu re-entry starts a fresh short game');assert.equal(await ev(()=>state.kt.moveCount),0);await noOverflow('knight');
 
   await home();await page.locator('.destination-study').click();await primary('체스 처음 배우기').click();assert.equal(await ev(()=>state.activeKind),'mission');assert.equal(await ev(()=>state.missionPiece),'R');
   assert.ok(await page.locator('#screen-learn .board-cell').count()>0);await noOverflow('lesson');
-  await home();await page.getByRole('button',{name:/^놀이터/}).click();
-  for(const name of ['나이트 투어','한 수 발견','별 모으기','이동 수 도전','성 지키기','왕 지키기'])assert.equal(await page.locator('#screen-mini .menu-btn').filter({hasText:name}).count(),1,name);
-  await page.locator('#screen-mini .collection-tabs').getByRole('button',{name:'잡기와 안전',exact:true}).click();await page.locator('#screen-mini .menu-btn').filter({hasText:'성 지키기'}).click();assert.equal(await ev(()=>state.activeKind),'defense');
+  await home();await page.locator('#screen-home .destination-games').click();
+  for(const name of ['기사의 여행','한 수 발견','별 모으기','이동 수 도전','성 지키기','왕 지키기'])assert.equal(await page.locator('#screen-mini .menu-btn').filter({hasText:name}).count(),1,name);
+  await page.locator('#screen-mini .menu-btn').filter({hasText:'성 지키기'}).click();assert.equal(await ev(()=>state.activeKind),'defense');
   await home();await page.locator('.destination-study').click();await page.getByRole('button',{name:/모험 지도/}).click();assert.equal(await page.locator('#screen-learn .world-card').count(),6);
 
   // --- A-1 play entry: saved game, computer game and same-device play; nothing replaced early. ---
@@ -56,17 +55,17 @@ const SMALL='3rk3/2ppp3/8/8/8/8/2PPP3/3RK3 w - - 0 1';
   // The computer's reply may give check; its explanation must be acknowledged first.
   await acknowledgePlayEvent(page);if(await page.locator('#game-toast .toast-close').count())await page.locator('#game-toast .toast-close').click();
   const savedGame=await ev(()=>JSON.stringify([state.game.board,state.actionHistory.length,playConfigOf(state.play)]));
-  await play.getByRole('button',{name:'저장하고 나가기',exact:true}).click();assert.match(await primary('체스 대전').innerText(),/이어하기/);assert.match(await page.locator('.hero-save-detail').innerText(),/컴퓨터 5단계.*짧은 판/s);
-  await primary('체스 대전').click();assert.equal(await play.getByRole('button',{name:/▶ 하던 판 이어하기/}).count(),1);
-  await play.locator('.play-mode').filter({hasText:'함께 두기'}).click();await play.getByRole('button',{name:'같은 기기에서 함께 두기 시작',exact:true}).click();
-  await page.getByRole('dialog').waitFor();assert.match(await page.getByRole('dialog').innerText(),/하던 판이 바뀌어요/);await page.getByRole('button',{name:'취소',exact:true}).click();
-  assert.equal(await ev(()=>JSON.stringify(readData('sessions',{}).play.snapshot.values.game.board)),JSON.stringify(JSON.parse(savedGame)[0]),'save survives choosing options and cancelling');
+  await play.getByRole('button',{name:'나가기',exact:true}).click();assert.doesNotMatch(await primary('체스 대전').innerText(),/이어하기/,'the big button stays a start button');assert.match(await primary('체스 대전').innerText(),/두던 판 있어요/);
+  await primary('체스 대전').click();const quiet=play.locator('.saved-quiet');assert.equal(await quiet.count(),1);assert.match(await quiet.innerText(),/컴퓨터 5단계.*짧은 판/s);
+  assert.equal(await play.locator('.action-btn.green',{hasText:'이어'}).count(),0,'continue is never the green main button');
+  await play.locator('.play-mode').filter({hasText:'함께 두기'}).click();
+  assert.equal(await ev(()=>JSON.stringify(readData('sessions',{}).play.snapshot.values.game.board)),JSON.stringify(JSON.parse(savedGame)[0]),'save survives choosing options');
   if(w===360)await page.screenshot({path:`${output}/play-entry-${w}.png`,fullPage:true,animations:'disabled'});await noOverflow('play entry');
 
   // --- A-2: reload, change the global settings, restore through the menu and rematch from the game's settings. ---
   await page.reload({waitUntil:'domcontentloaded'});
   await ev(()=>{savePlaySettings({...getPlaySettings(),mode:'friend',level:0,timer:15,small:false,help:true});showScreen('home');renderHome();});
-  await page.locator('#screen-home .resume-card').click();assert.equal(await ev(()=>JSON.stringify([state.game.board,state.actionHistory.length,playConfigOf(state.play)])),savedGame,'restored game and undo');
+  await page.locator('#screen-home .hero-play').click();await play.locator('.saved-quiet-btn').click();assert.equal(await ev(()=>JSON.stringify([state.game.board,state.actionHistory.length,playConfigOf(state.play)])),savedGame,'restored game and undo');
   await ev(()=>scrollTo(0,0));const beforeMate=await boardDoc();await mateWithClicks();same(beforeMate,await boardDoc(),'result');
   assert.equal(await ev(()=>document.activeElement.textContent),'확인했어요 · 마지막 판 보기','result focus starts on the non-starting action');
   const labels=await dialog().locator('footer button').allInnerTexts();assert.deepEqual(labels,['확인했어요 · 마지막 판 보기','같은 상대와 다시 두기','다음 단계 도전 · 6단계','설정 바꾸기']);
@@ -97,7 +96,7 @@ const SMALL='3rk3/2ppp3/8/8/8/8/2PPP3/3RK3 w - - 0 1';
   // Changing settings after a game starts from that game's settings.
   await ev(()=>savePlaySettings({...getPlaySettings(),level:2}));await ev(f=>{state.game=ChessGame.fromFEN(f);renderPlay();},LOSS);await dialog().waitFor();
   await dialog().getByRole('button',{name:'설정 바꾸기',exact:true}).click();assert.equal(await play.locator('.play-level[aria-pressed="true"] .play-level-number').innerText(),'10');
-  assert.equal(await play.getByRole('button',{name:/▶ 하던 판 이어하기/}).count(),0,'a finished game is not offered to continue');
+  assert.equal(await play.locator('.saved-quiet').count(),0,'a finished game is not offered to continue');
   await play.getByRole('button',{name:'컴퓨터와 새 판 시작',exact:true}).click();assert.equal(await ev(()=>state.play.level),9);
 
   // --- A-2: a reply requested by the replaced game never lands on the new board. ---

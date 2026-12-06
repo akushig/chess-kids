@@ -16,7 +16,7 @@ test('수업 배치로 대전: 마지막 판의 원래 배치로 표준 대전�
  assert.match(run('playContentPanel()'),/수업 배치로 대전 · 내 말 모두 지키기/);assert.equal(run("readData('sessions',{}).play.version"),5);assert.ok(run("!!readData('play_content_saves',{}).lessonPractice"));
  run("state.game=ChessGame.fromFEN('7k/8/5KQ1/8/8/8/8/8 w - - 0 1');playCommitMove([2,6,1,6]);playRematch()");assert.equal(run('state.play.level'),3);assert.equal(run('lessonBoardKey(state.game)'),key);
  for(const bad of [{lessonId:'x'},{lessonVersion:2},{sceneId:'all-01'},{lessonId:'protect-all-v2',lessonVersion:2,sceneId:'all-5'}])assert.equal(run(`playContentValid(${JSON.stringify({version:1,type:'lessonPractice',lessonId:'protect-all-v3',lessonVersion:3,sceneId:'all-15',...bad})})`),false,JSON.stringify(bad));
- const mv=J(run,'state.game.allMoves()[0]');run(`playCommitMove(${JSON.stringify(mv)});globalThis.choice=null;showChoice=(m,c)=>{choice={m,c};};startLessonPractice('protect-all-v3')`);assert.match(run('choice.m'),/하던 판을 바꾸고/);
+ const mv=J(run,'state.game.allMoves()[0]');run(`playCommitMove(${JSON.stringify(mv)});globalThis.choice=null;showChoice=(m,c)=>{choice={m,c};};startLessonPractice('protect-all-v3')`);assert.equal(run('choice'),null,'새 판은 묻지 않고 시작');assert.equal(run('state.actionHistory.length'),0);assert.equal(run('state.play.content.type'),'lessonPractice');
 });
 
 test('프로필 파일 v5: 수업 진행·기록이 새 기기에서 같은 판으로 이어지고, 변조는 거부한다',()=>{
@@ -70,7 +70,7 @@ test('이전 v1~v4 파일은 그대로 읽고, 다른 놀이의 저장 버전 �
  const {run}=load();
  assert.deepEqual(J(run,"[sessionVersion('mission',{}),sessionVersion('knight',{kt:{mode:'tour'}}),sessionVersion('knight',{kt:{mode:'puzzle'}}),sessionVersion('solo',{}),sessionVersion('play',{play:{content:{type:'scene'}}}),sessionVersion('play',{play:{}}),sessionVersion('challenge',{ch:{spec:{version:2}}}),sessionVersion('lesson',{}),sessionVersion('play',{play:{content:{type:'lessonPractice'}}})]"),[1,1,2,3,3,1,4,5,5]);
  const a=load();a.run("goKnightTour(0,'tour');knightTourClick(2,1);leaveActivity()");const v1=a.run('JSON.stringify(createProfileBackup())');assert.equal(JSON.parse(v1).version,1);
- const b=load();b.run(`switchProfile(importProfileBackup(parseProfileBackup(${JSON.stringify(v1)})).id);enterActivity('knight')`);assert.equal(b.run('state.kt.moveCount'),1);
+ const b=load();b.run(`switchProfile(importProfileBackup(parseProfileBackup(${JSON.stringify(v1)})).id);resumeActivity('knight')`);assert.equal(b.run('state.kt.moveCount'),1);
  const c=load();c.run("startSolo(0);soloClick(3,0);soloClick(3,2);leaveActivity()");const v3=c.run('JSON.stringify(createProfileBackup())');assert.equal(JSON.parse(v3).version,3);
  const d=load();d.run(`switchProfile(importProfileBackup(parseProfileBackup(${JSON.stringify(v3)})).id);resumeActivity('solo')`);assert.equal(d.run('state.solo.pieces.length'),2);
  assert.throws(()=>d.run(`parseProfileBackup(${JSON.stringify(JSON.stringify({...JSON.parse(v3),version:8}))})`),/이 버전의 파일은/);

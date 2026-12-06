@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),load=require('./harness.cjs');
-test('each playground entry resumes its exact board and undo history through a new app context',()=>{
+test('each playground entry starts fresh, while its board and undo history stay stored and restorable in a new app context',()=>{
  for(const [kind,start,move,key]of [
   ['knight',"goKnightTour(0,'tour')",'knightTourClick(2,1)','kt'],
   ['collector','goCollector(1)','collectorClick(...getCollectorMoves(state.cl)[0])','cl'],
@@ -9,8 +9,10 @@ test('each playground entry resumes its exact board and undo history through a n
  ]){
   const a=load();a.run(`${start};${move};goMiniMenu()`);const before=a.run(`JSON.stringify(activitySaved('${kind}').snapshot.values.${key})`);
   const b=load(Object.fromEntries(a.storage));b.run(`enterActivity('${kind}')`);
-  assert.equal(b.run(`JSON.stringify(state.${key})`),before,kind);assert.equal(b.run('state.actionHistory.length'),1,kind);
-  b.run('undoActivity()');assert.equal(b.run('state.actionHistory.length'),0,kind);
+  assert.equal(b.run('state.actionHistory.length'),0,kind+' menu entry starts a new board');
+  const c=load(Object.fromEntries(a.storage));c.run(`resumeActivity('${kind}')`);
+  assert.equal(c.run(`JSON.stringify(state.${key})`),before,kind);assert.equal(c.run('state.actionHistory.length'),1,kind);
+  c.run('undoActivity()');assert.equal(c.run('state.actionHistory.length'),0,kind);
  }
 });
 test('a new learner gets a short knight walk; explicit legacy settings and challenge preference keep full tours',()=>{

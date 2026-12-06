@@ -20,7 +20,7 @@ const output=process.env.CHESS_PUZZLE_QA_OUTPUT||'/tmp/chess-knight-puzzle-qa';f
   const solution=id=>ev(id=>KNIGHT_PUZZLES.find(p=>p.id===id).solution,id);
 
   // Home → knight → rule puzzles, without lessons first.
-  await page.locator('#screen-home .knight-spotlight').filter({hasText:'기사의 여행'}).click();await mini.getByRole('button',{name:'규칙 문제',exact:true}).click();
+  await page.locator('#screen-home .destination-games').click();await mini.locator('.playground-tile').filter({hasText:'기사의 여행'}).click();await mini.getByRole('button',{name:'규칙 문제',exact:true}).click();
   assert.equal(await mini.locator('.kp-card').count(),10);assert.equal(await ev(()=>state.activeKind),null,'opening the list starts nothing');await noOverflow('puzzle list');
   if(w===360)await page.screenshot({path:`${output}/puzzle-list-${w}.png`,fullPage:true,animations:'disabled'});
   await mini.locator('.kp-card').first().focus();await page.keyboard.press('Enter');assert.equal(await ev(()=>state.kt.puzzle.id),'knight-shape-hole-5-v1');
@@ -40,18 +40,17 @@ const output=process.env.CHESS_PUZZLE_QA_OUTPUT||'/tmp/chess-knight-puzzle-qa';f
   if(w===360)await page.screenshot({path:`${output}/shape-hint-${w}.png`,fullPage:true,animations:'disabled'});
   // Back from a puzzle goes to the puzzle list (board kept); back from the list goes to where the knight was opened.
   await mini.getByRole('button',{name:'← 규칙 문제',exact:true}).click();assert.equal(await mini.locator('.kp-card').count(),10);assert.equal(await ev(()=>state.activeKind),null);
-  assert.match(await mini.locator('.kp-card').nth(1).innerText(),/▶ 하던 판/);await mini.locator('.kp-card').nth(1).click();assert.equal(await ev(()=>state.kt.moveCount),1,'same board, no confirmation');
-  await mini.getByRole('button',{name:'← 규칙 문제',exact:true}).click();await mini.getByRole('button',{name:'← 홈',exact:true}).click();assert.equal(await ev(()=>state.screen),'home');
+  assert.doesNotMatch(await mini.locator('.kp-card').nth(1).innerText(),/하던 판/);await mini.locator('.kp-card').nth(1).click();assert.equal(await ev(()=>state.kt.moveCount),0,'picking a board starts it fresh, no question');
+  await mini.getByRole('button',{name:'← 규칙 문제',exact:true}).click();await mini.getByRole('button',{name:'← 놀이터',exact:true}).click();assert.equal(await mini.locator('.playground-tile').count(),8);
 
   // Reload and continue from the home entry, with undo.
-  await page.reload({waitUntil:'domcontentloaded'});const entry=page.locator('#screen-home .knight-spotlight').filter({hasText:'기사의 여행'});
-  assert.match(await entry.innerText(),/▶ 이어하기.*규칙 문제 · 십자 모양 · 1번 점프/s);await entry.click();assert.deepEqual(await ev(()=>[state.kt.puzzle.id,state.kt.moveCount,state.actionHistory.length]),['knight-shape-plus-6-v1',1,1]);
-  await mini.getByRole('button',{name:/되돌리기/}).click();assert.equal(await ev(()=>state.kt.moveCount),0);await tap(...s2[1]);
+  await page.reload({waitUntil:'domcontentloaded'});await page.locator('#screen-home .destination-games').click();await mini.locator('.playground-tile').filter({hasText:'기사의 여행'}).click();
+  await mini.getByRole('button',{name:'규칙 문제',exact:true}).click();await mini.locator('.kp-card').filter({hasText:'십자 모양'}).click();assert.deepEqual(await ev(()=>[state.kt.puzzle.id,state.kt.moveCount,state.actionHistory.length]),['knight-shape-plus-6-v1',0,0]);
+  await tap(...s2[1]);await mini.getByRole('button',{name:/되돌리기/}).click();assert.equal(await ev(()=>state.kt.moveCount),0);await tap(...s2[1]);
 
   // Ordered marks: an early mark is refused and explained; the list asks before replacing a saved board.
-  await mini.getByRole('button',{name:'규칙 문제',exact:true}).click();assert.match(await mini.locator('.kp-card').nth(1).innerText(),/▶ 하던 판/);
-  await mini.locator('.kp-card').filter({hasText:'두 모서리'}).click();await page.getByRole('dialog').waitFor();assert.match(await page.getByRole('dialog').innerText(),/하던 판이 바뀌어요/);
-  await page.getByRole('button',{name:'새 판 시작',exact:true}).click();assert.equal(await ev(()=>state.kt.puzzle.id),'knight-order-two-5-v1');
+  await mini.getByRole('button',{name:'← 규칙 문제',exact:true}).click();
+  await mini.locator('.kp-card').filter({hasText:'두 모서리'}).click();assert.equal(await page.getByRole('dialog').count(),0,'no replace question');assert.equal(await ev(()=>state.kt.puzzle.id),'knight-order-two-5-v1');
   await ev(()=>scrollTo(0,0));const orderBoard=await board();await tap(3,2);await cells().nth(24).click();
   assert.match(await status(),/② 표식은 ① 표식 다음에 밟아요\. 지금은 ① 차례예요\./);assert.equal(await ev(()=>state.kt.board[4][4]),false);same(orderBoard,await board(),'early mark');
   assert.match(await mini.locator('.kt-progress').innerText(),/다음 표식 ①/);assert.match(await cells().nth(4).getAttribute('aria-label'),/표식 1번 다음 차례/);
@@ -66,7 +65,7 @@ const output=process.env.CHESS_PUZZLE_QA_OUTPUT||'/tmp/chess-knight-puzzle-qa';f
   const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'플레이어 1 내보내기',exact:true}).click();const file=`${output}/puzzle-profile-${w}.json`;await (await downloaded).saveAs(file);
   assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).version,2,'a file with a rule board is version 2');
   const target=await fresh(viewport),p=target.page;await p.getByRole('button',{name:/^프로필 · 설정/}).click();await p.locator('#profile-import-file').setInputFiles(file);
-  await p.getByRole('button',{name:'새 프로필로 불러오기',exact:true}).click();await p.keyboard.press('Escape');await p.getByRole('button',{name:/이어서 놀기/}).click();
+  await p.getByRole('button',{name:'새 프로필로 불러오기',exact:true}).click();await p.keyboard.press('Escape');await p.evaluate(()=>resumeActivity('knight'));
   assert.deepEqual(await p.evaluate(()=>[state.kt.puzzle.id,state.kt.moveCount,state.actionHistory.length,ktNextMark(state.kt)]),['knight-order-center-5-v1',3,3,await ev(()=>{const s=KNIGHT_PUZZLES[6];return s.solution.slice(0,4).some(([r,c])=>r===2&&c===2)?1:0;})]);
   await p.getByRole('button',{name:/되돌리기/}).click();assert.equal(await p.evaluate(()=>state.kt.moveCount),2);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await target.context.close();

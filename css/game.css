@@ -156,30 +156,33 @@ h1, h2, h3, .screen-header h2, .menu-title, .choice-text strong, .study-card str
   display:flex; align-items:center; gap:10px; width:100%; margin:0; padding:8px 10px; text-align:left; cursor:pointer;
   background:#fff; border:3px solid var(--g-line); border-radius:18px; box-shadow:0 4px 0 var(--g-line); color:var(--g-ink);
 }
-.quest-badge { display:grid; place-items:center; flex:none; width:36px; height:36px; border-radius:12px; background:var(--g-coral); color:#fff; border:2px solid var(--g-line); font-family:var(--g-font); font-size:1.1rem; }
+.quest-badge { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:12px; background:var(--g-coral); color:#fff; border:2px solid var(--g-line); }
 .quest-card .resume-text { flex:1; min-width:0; display:flex; flex-direction:column; }
-.quest-card strong { font-family:var(--g-font); font-weight:400; font-size:1.02rem; line-height:1.2; }
+.quest-kicker { font-size:.68rem; font-weight:900; letter-spacing:.04em; color:var(--g-coral-d); line-height:1.2; }
+.quest-card strong { font-family:var(--g-font); font-weight:400; font-size:1.02rem; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .quest-card small { font-size:.76rem; color:var(--g-ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.quest-card .card-verb { flex:none; padding:4px 12px; border-radius:999px; background:var(--g-green); color:#fff; border:2px solid var(--g-line); font-family:var(--g-font); font-size:.9rem; }
-.home-saved-all { align-self:flex-end; margin:-6px 4px -4px; padding:0; font-size:.78rem; color:var(--g-ink); background:#ffffffcc; border-radius:8px; padding:2px 8px; text-decoration:none; }
-.home-destinations { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.quest-card .card-verb { flex:none; padding:4px 12px; border-radius:999px; background:#fff; color:var(--g-ink); border:2px solid var(--g-line); font-family:var(--g-font); font-size:.9rem; }
+/* 배우기 | 놀이터: 같은 크기, 같은 모양(그림 왼쪽 · 이름과 한 줄 설명 오른쪽) */
+.home-destinations { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
 .home-destinations .destination-card {
-  display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:2px; min-width:0; padding:8px 4px 10px; text-align:center;
+  display:flex; flex-direction:row; align-items:center; justify-content:flex-start; gap:8px; min-width:0; min-height:74px; padding:8px 10px; text-align:left;
   border-radius:20px; color:var(--g-ink); cursor:pointer;
 }
-.destination-knight { background:linear-gradient(#fff6d6,#ffe3a1); }
+.home-destinations .destination-card .game-icon { flex:none; }
+.home-destinations .dest-text { display:flex; flex-direction:column; min-width:0; }
 .destination-study { background:linear-gradient(#e3f6ff,#bfe6ff); }
 .destination-games { background:linear-gradient(#f0e6ff,#d9c6ff); }
-.home-destinations .destination-card strong { font-size:1.02rem; line-height:1.15; }
-.home-destinations .destination-card small { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:.68rem; line-height:1.3; color:var(--g-ink-2); margin:0; }
-.home-destinations .destination-card small .menu-saved { color:var(--g-coral-d); }
+.home-destinations .destination-card strong { font-size:1.25rem; line-height:1.15; }
+.home-destinations .destination-card small { display:block; white-space:normal; word-break:keep-all; font-size:.72rem; line-height:1.3; color:var(--g-ink-2); margin:0; }
 .hero-play {
   display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:76px; margin:0; padding:6px 16px 10px;
   border:3px solid var(--g-line); border-radius:24px; cursor:pointer; color:var(--g-ink); text-align:left;
   background:linear-gradient(180deg,#ffe36b,#ffc21a); box-shadow:inset 0 -7px 0 var(--g-yellow-d), inset 0 3px 0 #fff6b8, 0 5px 0 var(--g-line);
-  animation:playPulse 2.4s ease-in-out infinite;
+  animation:playPulse 2.4s ease-in-out infinite; position:relative;
 }
-.hero-play > span:last-child { display:flex; flex-direction:column; min-width:0; }
+/* 두던 판이 있으면 대전 버튼 모서리에 작은 딱지만(버튼 이름·크기는 그대로) */
+.hero-sticker { position:absolute; top:-8px; right:14px; padding:2px 10px; border-radius:999px; background:#fff; color:var(--g-coral-d); border:2px solid var(--g-line); box-shadow:0 2px 0 var(--g-line); font-size:.72rem; font-weight:900; transform:rotate(3deg); pointer-events:none; white-space:nowrap; }
+.hero-play > span:nth-child(2) { display:flex; flex-direction:column; min-width:0; }
 .hero-play b { font-size:1.75rem; line-height:1.1; color:#fff; text-shadow:0 2px 0 var(--g-line), 2px 0 0 var(--g-line), -2px 0 0 var(--g-line), 0 -2px 0 var(--g-line), 0 4px 0 var(--g-line); }
 .hero-play small { font-size:.74rem; font-weight:800; color:#6a4a00; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 @keyframes playPulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.025); } }
@@ -904,3 +907,104 @@ details:not([open]) > .sheet-body { display:none !important; }
 }
 @container lobby (max-height: 89px) { .skin-showcase { display:none; } }
 .detail-more-btn { margin-top:8px; background:linear-gradient(#e3f6ff,#bfe6ff) !important; color:var(--g-ink) !important; }
+
+/* ===== 이어하기는 조용하게 =====
+   큰 노란 시작 버튼은 늘 '새 판'. 두던 판은 흰 카드 한 줄 + 작은 '이어 두기' 버튼으로만 보여 준다. */
+.saved-activity.saved-quiet { display:flex; flex-direction:row; align-items:center; gap:10px; min-height:52px; padding:6px 8px 6px 12px; margin:0;
+  background:#fff; border:3px solid var(--g-line); border-radius:16px; box-shadow:0 3px 0 var(--g-line); }
+.saved-quiet-icon { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#eef1fb; border:2px solid var(--g-line); font-size:.8rem; }
+.saved-quiet-text { flex:1; min-width:0; display:flex; flex-direction:column; line-height:1.2; }
+.saved-quiet-text b { font-family:var(--g-font); font-weight:400; font-size:.98rem; color:var(--g-ink); }
+.saved-quiet-text small { font-size:.74rem; color:var(--g-ink-2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.saved-quiet-btn { flex:none; min-height:44px; padding:0 14px; border-radius:999px; border:2px solid var(--g-line); background:#fff; box-shadow:0 2px 0 var(--g-line);
+  font-family:var(--g-font); font-size:.95rem; color:var(--g-ink); cursor:pointer; }
+.saved-quiet-btn:active { transform:translateY(2px); box-shadow:none; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .saved-quiet { min-height:44px; padding:4px 6px; }
+.fit-2 .play-saved-row:has(> :nth-child(2)) .saved-quiet-icon { display:none; }
+
+/* ===== 창 크기: 휴대폰은 화면 폭, 태블릿·PC에서는 읽기 좋은 폭에서 멈춘다 ===== */
+.activity-dialog { width:100%; max-width:min(calc(100vw - 24px), 460px) !important; }
+#family-overlay .activity-dialog, #profile-editor-overlay .activity-dialog { max-width:min(calc(100vw - 24px), 560px) !important; }
+.play-dialog { max-width:min(calc(100vw - 24px), 560px) !important; }
+#play-dialog[data-kind="difficulty"] .play-dialog { max-width:min(calc(100vw - 24px), 720px) !important; }
+details.setup-disclosure > .sheet-body, details.game-options > .sheet-body, details.kt-settings > .sheet-body { width:min(100% - 16px, 560px); }
+.game-toast { max-width:min(calc(100vw - 24px), 520px) !important; }
+/* 선택 창: 버튼은 위에서부터 하나씩, 같은 너비. 첫 버튼(고른 일)만 초록, 나머지는 흰색. */
+#choice-overlay .activity-dialog-actions:not(:has(> :nth-child(4))) { grid-template-columns:1fr; }
+
+/* ===== 홈: 작은 화면 보정 ===== */
+@media (max-height:700px) {
+  .home-destinations .destination-card { min-height:60px; padding:6px 10px; }
+}
+@media (max-width:359px) {
+  .home-destinations .destination-card small { display:none; }
+  .home-destinations .destination-card strong { font-size:1.08rem; }
+  .home-destinations .destination-card .game-icon { --s:40px !important; }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .game-lobby .home-destinations .destination-card { min-height:48px; padding:4px 8px; }
+  .game-lobby .hero-sticker { top:-9px; font-size:.66rem; }
+}
+
+/* ===== 놀이터: 같은 모양 타일 8개, 한 화면 =====
+   휴대폰 세로 2×4, 태블릿·가로 4×2. 타일 안 크기는 타일 높이(cqh) 기준이라 어느 화면에서도 비율이 같다. */
+.playground-screen .playground-grid { flex:1 1 auto; min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:10px; padding:2px 2px 6px; }
+.playground-screen .playground-tile { position:relative; container-type:size; display:block; min-height:0; min-width:0; margin:0; padding:0; overflow:hidden; }
+.playground-tile .tile-in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px; text-align:center; }
+.playground-tile .tile-text { display:flex; flex-direction:column; align-items:inherit; min-width:0; max-width:100%; }
+.playground-tile .tile-tag { position:absolute; top:6px; left:8px; padding:0 7px; border-radius:999px; background:#ffffffd9; border:2px solid var(--g-line); font-size:.62rem; font-weight:900; line-height:1.5; color:var(--g-ink); }
+.playground-tile .menu-icon { width:min(44cqh, 44cqw, 88px); height:min(44cqh, 44cqw, 88px); border-radius:22%; overflow:hidden; flex:none; }
+.playground-tile .menu-icon svg { width:100%; height:100%; overflow:hidden !important; }
+.playground-tile .menu-title { font-family:var(--g-font); font-size:1.12rem; line-height:1.15; color:var(--g-ink); white-space:normal; word-break:keep-all; overflow-wrap:anywhere; max-width:100%; }
+.playground-tile .menu-sub { font-size:.74rem; line-height:1.25; color:var(--g-ink-2); white-space:normal; word-break:keep-all; max-width:100%; }
+/* 글자를 크게 키웠거나 타일이 낮으면(글자 크기 기준 em으로 판단) 설명·묶음 딱지를 접는다 */
+@container (max-height:9rem) { .playground-tile .menu-sub, .playground-tile .tile-tag { display:none; } }
+/* 낮은 타일(작은 휴대폰): 그림 왼쪽 · 이름 오른쪽 */
+@container (max-height:7.8rem) and (min-width:8rem) {
+  .playground-tile .tile-in { flex-direction:row; justify-content:flex-start; align-items:center; gap:10px; padding:6px 10px; text-align:left; }
+  .playground-tile .tile-text { align-items:flex-start; }
+  .playground-tile .menu-icon { width:min(68cqh, 56px); height:min(68cqh, 56px); }
+  .playground-tile .menu-title { font-size:1rem; line-height:1.2; }
+}
+.playground-screen .playground-more { flex:none; align-self:center; display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:2px 16px; border:2px solid var(--g-line); border-radius:999px; background:#fff; box-shadow:0 2px 0 var(--g-line); font-family:var(--g-font); font-size:.92rem; color:var(--g-ink); text-decoration:none; }
+@media (min-width:700px), (orientation:landscape) {
+  .playground-screen .playground-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); max-height:520px; }
+}
+#match-overlay .activity-dialog { max-width:min(calc(100vw - 24px), 520px) !important; }
+#match-overlay .activity-group h3 { display:none; }
+/* 한 쪽에 다 들어가는 목록(app-shell.js pagerFit): 가로부터 고르게 채운다 */
+.h-pager.pager-fits { grid-auto-flow:row !important; grid-template-columns:repeat(var(--cols), minmax(0,1fr)) !important; grid-template-rows:repeat(var(--fit-rows,1), minmax(var(--row), auto)); grid-auto-columns:auto; overflow:hidden; }
+
+/* ===== 배우기: 놀이터와 같은 규칙(그림 크기는 카드 높이에 맞춤, 태블릿에서 카드가 끝없이 커지지 않게) ===== */
+.study-screen .study-card { container-type:size; min-height:0; }
+.study-screen .study-card .study-art { width:min(44cqh, 42cqw, 120px); height:min(44cqh, 42cqw, 120px); }
+.study-screen .study-card .study-art svg { width:80% !important; height:80% !important; }
+.study-screen .study-card .study-art .game-icon { --s:min(36cqh, 34cqw, 100px) !important; }
+@media (min-width:700px) {
+  .study-screen .study-path { max-height:560px; }
+  .playground-screen .playground-grid { max-height:520px; }
+  .study-screen .study-card strong { font-size:1.45rem; }
+  .study-screen .study-card small { font-size:.9rem; }
+  .playground-tile .menu-title { font-size:1.3rem; }
+  .playground-tile .menu-sub { font-size:.85rem; }
+}
+/* ===== 태블릿 세로: 홈 아래쪽 버튼을 화면에 맞게 키운다 ===== */
+@media (min-width:700px) and (min-height:900px) {
+  .game-lobby > * { max-width:680px; }
+  .quest-card { padding:12px 14px; border-radius:22px; }
+  .quest-card strong { font-size:1.25rem; }
+  .quest-card small { font-size:.9rem; }
+  .home-destinations .destination-card { min-height:100px; padding:10px 16px; gap:14px; }
+  .home-destinations .destination-card .game-icon { --s:72px !important; }
+  .home-destinations .destination-card strong { font-size:1.55rem; }
+  .home-destinations .destination-card small { font-size:.9rem; }
+  .hero-play { min-height:104px; }
+  .hero-play .game-icon { --s:80px !important; }
+  .hero-play b { font-size:2.3rem; }
+  .hero-play small { font-size:.92rem; }
+  .hero-sticker { font-size:.9rem; top:-13px; }
+}
+/* 대전 상대 카드 3개: 그림·이름·한 줄 설명이 같은 높이에 나란히 */
+.play-setup-screen .play-mode, .play-setup-screen .play-mode.play-mode-net { justify-content:center; align-items:center; text-align:center; }
+.play-setup-screen .play-mode-text { align-items:center; text-align:center; width:100%; }
+.play-setup-screen .play-mode-text strong, .play-setup-screen .play-mode-text small { word-break:keep-all; max-width:100%; }

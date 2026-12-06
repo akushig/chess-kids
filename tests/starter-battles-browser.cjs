@@ -34,10 +34,10 @@ const WIN='7k/8/5KQ1/8/8/8/8/8 w - - 0 1';
   await page.keyboard.press('Escape');assert.equal(await dialog().count(),0);same(start,await board(),'움직임 보기 닫기');
   const saved=await ev(()=>JSON.stringify([state.game.board,state.actionHistory.length]));
 
-  // 모험에서 연습하기 → 대전 저장 → 홈 이어하기로 같은 판
+  // 모험에서 연습하기 → 대전 저장 → 대전 화면의 '이어 두기'로 같은 판
   await guide.click();await dialog().getByRole('button',{name:'모험에서 연습하기',exact:true}).click();
   assert.equal(await ev(()=>state.screen),'learn');assert.equal(await ev(()=>state.missionPiece),'B');assert.ok(await page.locator('#screen-learn .stage-node').count()>0);
-  await ev(()=>{showScreen('home');renderHome();});await page.locator('#screen-home .resume-card').click();
+  await ev(()=>{showScreen('home');renderHome();});await page.locator('#screen-home .hero-play').click();await play.locator('.saved-quiet-btn').click();
   assert.equal(await ev(()=>JSON.stringify([state.game.board,state.actionHistory.length])),saved);assert.equal(await ev(()=>state.play.preset),'B');
 
   // 메이트 → 결과 요약에 판 이름 → 재대결은 같은 첫 대전 판
@@ -53,7 +53,7 @@ const WIN='7k/8/5KQ1/8/8/8/8/8 w - - 0 1';
   await page.locator('#clear-overlay').waitFor();assert.equal(await page.locator('#clear-overlay footer button').first().innerText(),'퀸 첫 대전');
   if(w===360)await page.screenshot({path:`${output}/adventure-link-${w}.png`,fullPage:true,animations:'disabled'});
   await page.locator('#clear-overlay footer button').first().click();
-  if(await page.getByRole('dialog').count()){assert.match(await dialog().innerText(),/하던 판이 바뀌어요/);await page.getByRole('button',{name:'새 판 시작',exact:true}).click();}
+  assert.equal(await page.getByRole('dialog').count(),0,'새 판은 묻지 않고 시작');
   assert.equal(await ev(()=>state.play.preset),'Q');assert.equal(await play.locator('.screen-header h2').innerText(),'퀸 첫 대전');await noOverflow('퀸 첫 대전');
 
   results.push({viewport,entry:true,realMoves:true,pieceGuide:true,adventureRoundTrip:true,rematch:true,adventureLink:true});await context.close();

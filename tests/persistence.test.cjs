@@ -18,7 +18,7 @@ test('content IDs keep a saved board and undo history attached after reordering'
 });
 test('each kind keeps its recent board when another activity starts',()=>{
  const a=load();a.run("goMissionPlay('R',4);missionClick(0,0);goKnightTour(0,'explore');knightTourClick(2,1);saveActiveSession()");
- const b=load(Object.fromEntries(a.storage));assert.equal(b.run('ongoingActivities().length'),2);b.run("resumeActivity('mission')");assert.equal(b.run('state.missionMoveCount'),1);b.run("resumeActivity('knight')");assert.equal(b.run('state.kt.visited'),2);
+ const b=load(Object.fromEntries(a.storage));assert.equal(b.run("Object.keys(readData('sessions',{})).length"),2,'both boards are stored');assert.equal(b.run('ongoingActivities().length'),0,'short games are not listed to continue');b.run("resumeActivity('mission')");assert.equal(b.run('state.missionMoveCount'),1);b.run("resumeActivity('knight')");assert.equal(b.run('state.kt.visited'),2);
 });
 test('partial progress never becomes a completion stamp and joint play stays joint',()=>{
  const {run}=load();run("goKnightTour(0,'tour');state.kt.stuck=true;saveMiniGameStars('knighttour',0,1)");assert.equal(run("!!progressLedger().completions[KNIGHT_TOUR_LEVELS[0].id]"),false);

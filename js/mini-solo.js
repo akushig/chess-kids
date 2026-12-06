@@ -44,7 +44,7 @@ function soloValid(s){
 function goSoloMenu(){leaveActivity();showScreen('mini');const done=readData('solo_done',[]);
   document.getElementById('screen-mini').innerHTML=`<div class="screen-wrap"><div class="screen-header"><button class="back-btn" onclick="goMiniMenu()">← 놀이터</button><h2>잡아서 하나 남기기</h2></div><p class="section-note">모든 말을 움직일 수 있어요. 한 번에 하나씩 잡아서 말 하나만 남겨요. 같은 색끼리 잡는 별도의 퍼즐이에요.</p>${savedActivityCard('solo')}<div class="content-cards solo-list h-pager">${SOLO_PUZZLES.map((p,i)=>`<button class="content-card solo-card${done.includes(p.id)?' done':''}" aria-label="${i+1}. ${p.title} · ${p.pieces.length}개 → 1개 · ${p.size}×${p.size}${done.includes(p.id)?' · 완료':''}" onclick="openSolo(${i})"><span class="solo-num" aria-hidden="true">${done.includes(p.id)?'✓':i+1}</span><strong>${p.title}</strong><span>${p.pieces.length}개 → 1개 · ${p.size}×${p.size}${done.includes(p.id)?' · ✓ 완료':''}</span></button>`).join('')}</div><div class="pager-dots"></div></div>`;
 }
-function openSolo(index){const p=SOLO_PUZZLES[index];if(!p)return;if(activitySaved('solo')?.params.id===p.id)return resumeActivity('solo');requestNewActivity('solo',()=>startSolo(index));}
+function openSolo(index){const p=SOLO_PUZZLES[index];if(!p)return;requestNewActivity('solo',()=>startSolo(index));}
 function startSolo(index){const p=SOLO_PUZZLES[index];if(!p)return;beginActivity('solo',{id:p.id});state.solo={id:p.id,size:p.size,pieces:copyData(p.pieces),selected:null,clear:false};showScreen('mini');renderSolo();}
 function renderSolo(){
  const s=state.solo,p=SOLO_PUZZLES.find(p=>p.id===s.id),index=SOLO_PUZZLES.indexOf(p),moves=soloMoves(s.pieces),targets=moves.filter(m=>m[0]===s.selected).map(m=>m[1]);let cells='';

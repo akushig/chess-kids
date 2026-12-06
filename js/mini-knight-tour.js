@@ -238,14 +238,8 @@ function knightSavedDetail(kt) {
   if (kt.mode === 'puzzle') return `규칙 문제 · ${ktPuzzleSpec(kt)?.title || ''} · ${kt.moveCount}번 점프`;
   return `${KNIGHT_MODE_NAMES[kt.mode]} · ${kt.size}×${kt.size} · ${kt.moveCount}번 점프`;
 }
-// Same rule as the knight screen: only a board with moves on it needs a replacement confirmation.
-function openKnightPuzzle(id) {
-  const saved = activitySaved('knight'), kt = saved && !saved.complete ? saved.snapshot.values.kt : null;
-  if (kt?.puzzle?.id === id) return resumeActivity('knight');
-  if (kt?.moveCount > 0) return requestNewActivity('knight', () => goKnightPuzzle(id));
-  goKnightPuzzle(id);
-}
-// Choosing a board is safe; the saved board is replaced only after the usual confirmation.
+// 규칙 문제는 짧은 판이라 고르면 늘 새로 시작한다.
+function openKnightPuzzle(id) { goKnightPuzzle(id); }
 function goKnightPuzzles() { leaveActivity(); showScreen('mini'); renderKnightPuzzles(); }
 function ktPuzzlePreview(p) {
   const marks = new Map(p.marks.map(([r, c], k) => [r + ',' + c, KT_MARK_LABELS[k]]));
@@ -257,16 +251,15 @@ function ktPuzzlePreview(p) {
   return `<span class="kp-preview" aria-hidden="true" style="grid-template-columns:repeat(${p.size},1fr)">${cells}</span>`;
 }
 function renderKnightPuzzles() {
-  const saved = activitySaved('knight'), current = saved && !saved.complete && saved.snapshot.values.kt.mode === 'puzzle' ? saved.snapshot.values.kt : null;
   const done = progressLedger().completions || {};
   const groups = Object.entries(KNIGHT_PUZZLE_RULES).map(([rule, name]) => {
     const list = KNIGHT_PUZZLES.filter(p => p.rule === rule);
     return `<section class="activity-group kp-group"><h3>${name}</h3><p class="section-note">${rule === 'shape' ? '빗금 칸은 판에 없는 칸이에요. 그 칸에는 설 수 없지만 뛰어넘을 수 있어요.' : '번호 표식은 ①부터 차례대로만 밟을 수 있어요.'}</p><div class="kp-list h-pager">${list.map((p, i) => {
-      const status = current?.puzzle.id === p.id ? '▶ 하던 판' : done[p.id] ? '✓ 완료' : '';
+      const status = done[p.id] ? '✓ 완료' : '';
       return `<button class="kp-card" onclick="openKnightPuzzle('${p.id}')">${ktPuzzlePreview(p)}<span class="kp-text"><strong>${i + 1}. ${p.title}</strong><small>${KNIGHT_PUZZLE_STAGES[p.stage]} · ${p.size}×${p.size} · ${p.size * p.size - p.blocked.length}칸${p.marks.length ? ' · 표식 ' + p.marks.length + '개' : ''}</small>${status ? `<b class="kp-status">${status}</b>` : ''}</span></button>`;
     }).join('')}</div><div class="pager-dots"></div></section>`;
   }).join('');
-  document.getElementById('screen-mini').innerHTML = `<div class="screen-wrap"><div class="screen-header">${ktBackButton(false)}<h2>규칙 문제</h2></div><p class="section-note">새 규칙이 있는 판 10개예요. 되돌리기·힌트·갈림길 알림을 그대로 쓸 수 있어요.</p>${current ? `<div class="saved-activity"><button class="action-btn green" onclick="resumeActivity('knight')">▶ 하던 규칙 문제 이어하기 · ${ktPuzzleSpec(current)?.title || ''} · ${current.moveCount}번 점프</button></div>` : ''}${groups}</div>`;
+  document.getElementById('screen-mini').innerHTML = `<div class="screen-wrap"><div class="screen-header">${ktBackButton(false)}<h2>규칙 문제</h2></div><p class="section-note">새 규칙이 있는 판 10개예요. 되돌리기·힌트·갈림길 알림을 그대로 쓸 수 있어요.</p>${groups}</div>`;
 }
 
 function knightGoalPath(kt = state.kt) {

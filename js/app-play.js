@@ -100,7 +100,7 @@ function renderPlaySetup() {
   const boardOptionsOpen = document.querySelector('#play-board-settings')?.open || false;
   // 상대 고르기: 두 카드가 같은 구조(아이콘 + 제목 + 한 줄 설명)라 글 길이와 상관없이 높이가 같다.
   const netView = s.view === 'net', picked = netView ? 'net' : s.mode;
-  const modes = [['ai', '🤖', t('playModeAi'), '10단계 중에서 골라요', t('playModeAi')], ['friend', '👫', '함께 두기', '같은 기기에서 번갈아', t('playModeFriend')], ['net', '📱', '두 기기로', '가까이는 QR · 멀리는 초대장', '두 기기로 대전']].map(([mode, icon, title, sub, label]) => `
+  const modes = [['ai', '🤖', t('playModeAi'), '10단계 상대', t('playModeAi')], ['friend', '👫', '함께 두기', '한 기기로 번갈아', t('playModeFriend')], ['net', '📱', '두 기기로', 'QR · 초대장', '두 기기로 대전']].map(([mode, icon, title, sub, label]) => `
     <button class="play-mode ${mode === 'net' ? 'play-mode-net ' : ''}${picked === mode ? 'active' : ''}" aria-pressed="${picked === mode}" aria-label="${label}" onclick="playSetOption('mode', '${mode}')">
       <span class="play-mode-icon" aria-hidden="true">${uiIcon({ai:'computer',friend:'people',net:'phone'}[mode],28)}</span><span class="play-mode-text"><strong>${title}</strong><small>${sub}</small></span>
     </button>
@@ -150,7 +150,7 @@ function renderPlaySetup() {
         ${netView?netSetupCtaHTML(s):`<div class="play-cta">
           <button class="action-btn play-start" onclick="requestNewActivity('play',playStart)">${uiIcon('play',20)} ${t(s.mode==='ai'?'playStartAi':'playStartFriend')}</button>
           ${recommend?'<button class="action-btn secondary play-recommend" onclick="const s=getPlaySettings();savePlaySettings({...s,small:true,help:true});requestNewActivity(\'play\',playStart)">처음엔 말이 적은 짧은 판 추천</button>':''}
-          <p class="play-entry-note">${t('playEntryNote')}</p>
+          ${resumableSaved('play')?`<p class="play-entry-note">${t('playEntryNote')}</p>`:''}
         </div>`}
       </div>
       <div class="play-more-row">
@@ -821,7 +821,7 @@ function playGuideHTML() {
 }
 function playActionsHTML() {
   if(state.play.mode==='net')return netActionsHTML();
-  return `${state.play.moveEvent?.special&&state.play.moveEvent.acknowledged?'<button class="play-chip" onclick="playPresentEvent(true)">방금 특수 수 다시 보기</button>':''}${playIsOver()?'<button class="play-chip" onclick="playPresentEvent(true)">🏁 '+t('playReviewResult')+'</button>':''}${!playIsOver()&&state.game.selected&&state.game.board[state.game.selected[0]][state.game.selected[1]]?.[1]==='K'?'<button class="play-chip" onclick="playCastlingHelp()">🏰 캐슬링 안내</button>':''}${playGuideChipHTML()}${state.game.status==='check'?'<button class="play-chip" onclick="showGameToast(playGuideHTML(), \'\', true)">🛡 왕 구하기 안내</button>':''}<div class="mission-actions">${undoButton()}${!playIsOver()?'<button class="icon-btn hint-btn" onclick="playHint()">💡 한 수 보기</button><button class="icon-btn" onclick="playDemo()">▶ 시범 보기</button>':''}</div>${playIsOver()?playFinishActionsHTML():`<div class="finish-actions"><button class="action-btn secondary" onclick="playRestartRequest()">새 판</button><button class="action-btn secondary" onclick="leaveActivity();showScreen('home');renderHome()">저장하고 나가기</button></div>`}`;
+  return `${state.play.moveEvent?.special&&state.play.moveEvent.acknowledged?'<button class="play-chip" onclick="playPresentEvent(true)">방금 특수 수 다시 보기</button>':''}${playIsOver()?'<button class="play-chip" onclick="playPresentEvent(true)">🏁 '+t('playReviewResult')+'</button>':''}${!playIsOver()&&state.game.selected&&state.game.board[state.game.selected[0]][state.game.selected[1]]?.[1]==='K'?'<button class="play-chip" onclick="playCastlingHelp()">🏰 캐슬링 안내</button>':''}${playGuideChipHTML()}${state.game.status==='check'?'<button class="play-chip" onclick="showGameToast(playGuideHTML(), \'\', true)">🛡 왕 구하기 안내</button>':''}<div class="mission-actions">${undoButton()}${!playIsOver()?'<button class="icon-btn hint-btn" onclick="playHint()">💡 한 수 보기</button><button class="icon-btn" onclick="playDemo()">▶ 시범 보기</button>':''}</div>${playIsOver()?playFinishActionsHTML():`<div class="finish-actions"><button class="action-btn secondary" onclick="playRestartRequest()">새 판</button><button class="action-btn secondary" onclick="leaveActivity();showScreen('home');renderHome()">나가기</button></div>`}`;
 }
 // 끝난 판 아래: 같은 상대 재대결 · (이긴 경우) 다음 단계 · 설정 바꾸기 · 마치기. 확인 창 없이 바로 시작한다.
 function playFinishActionsHTML() {
@@ -834,7 +834,7 @@ function playRestartRequest() {
   const config=playConfigOf(state.play);
   if(playIsOver()||!state.actionHistory?.length){playStart(config);return;}
   playTimerPauseForHelp();
-  showChoice(t('playRestartConfirm'),[{label:'새 판 시작',action:()=>playStart(config)},{label:'이어서 두기',action:()=>playTimerStart()}],()=>playTimerStart());
+  showChoice(t('playRestartConfirm'),[{label:'새 판 시작',action:()=>playStart(config)},{label:'이어서 두기',action:()=>playTimerStart()}],()=>playTimerStart(),'새 판을 시작할까요?');
 }
 function explainPlayMove(g,fr,fc,tr,tc) {
   const p=g.board[fr][fc];
@@ -922,5 +922,5 @@ function playDemo() {
 
 function playChoosePromotion(move){
   playTimerPauseForHelp();state.animating=true;
-  showChoice('폰이 끝줄에 도착했어요! 어떤 말로 바꿀까요?',[...['Q','R','B','N'].map(type=>({label:t(PIECE_NAMES[type])+(type==='Q'?' · 추천':''),action:()=>{state.animating=false;playCommitMove([...move,type]);}})),{label:'선택 취소',action:()=>{state.animating=false;renderPlay();playTimerStart();}}]);
+  showChoice('폰이 끝줄에 도착했어요! 어떤 말로 바꿀까요?',[...['Q','R','B','N'].map(type=>({label:t(PIECE_NAMES[type])+(type==='Q'?' · 추천':''),action:()=>{state.animating=false;playCommitMove([...move,type]);}})),{label:'선택 취소',action:()=>{state.animating=false;renderPlay();playTimerStart();}}],null,'폰 승진');
 }

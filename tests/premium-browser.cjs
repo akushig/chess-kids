@@ -16,7 +16,7 @@ const URL=process.env.CHESS_TEST_URL||'http://127.0.0.1:8765/';
   const noScroll=async label=>assert.equal(await ev(()=>document.documentElement.scrollWidth>innerWidth),false,`${tag} ${label} 가로 넘침`);
   // 홈: 보조 타일 네 칸(체스 수업·승급 과정·놀이터·모험 지도), 칭호 칩, 공방 칩
   await ev(()=>{showScreen('home');renderHome();});
-  assert.deepEqual(await page.locator('.home-destinations strong').allInnerTexts(),['기사의 여행','차근차근 배우기','마음껏 놀기']);
+  assert.deepEqual(await page.locator('.home-destinations strong').allInnerTexts(),['배우기','놀이터']);
   for(const b of await page.locator('.destination-card').all())assert.ok((await b.boundingBox()).height>=44);
   await noScroll('홈');await page.screenshot({path:`${output}/${tag}-home.png`,fullPage:true});
   // 승급 과정: 홈 타일을 눌러 들어가 단계 탭을 바꾼다

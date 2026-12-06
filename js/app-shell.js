@@ -29,6 +29,17 @@
     el.classList.toggle('pager-start', current <= 0);
     el.classList.toggle('pager-end', current >= pages - 1);
   }
+  // 넓은 화면에서 목록이 한 쪽에 다 들어가면 세로 한 줄부터 채우지 않고 가로로 고르게 펼친다(태블릿에서 왼쪽 반만 차던 문제).
+  function pagerFit(el) {
+    const cs = getComputedStyle(el), n = el.children.length;
+    const cols = parseInt(cs.getPropertyValue('--cols')) || 2, row = parseFloat(cs.getPropertyValue('--row')) || 96, gap = parseFloat(cs.getPropertyValue('--gap')) || 10;
+    const wasFit = el.classList.contains('pager-fits');
+    el.classList.remove('pager-fits');
+    const rows = Math.max(1, Math.floor((el.clientHeight - 10 + gap) / (row + gap)));
+    const fits = n > 0 && n <= rows * cols && Math.ceil(n / cols) < n;
+    if (fits) { el.classList.add('pager-fits'); el.style.setProperty('--fit-rows', Math.ceil(n / cols)); }
+    else if (wasFit) el.style.removeProperty('--fit-rows');
+  }
   function enhancePagers(root) {
     (root || document).querySelectorAll('.h-pager').forEach(el => {
       let bar = el.nextElementSibling;
@@ -52,7 +63,7 @@
           el.scrollLeft += e.deltaY; e.preventDefault();
         }, { passive: false });
       }
-      paintDots(el);
+      pagerFit(el); paintDots(el);
     });
   }
   window.enhancePagers = enhancePagers;
@@ -111,7 +122,7 @@
     }, wait);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.addEventListener('resize', () => { fitScreen(); document.querySelectorAll('.h-pager').forEach(paintDots); });
+  window.addEventListener('resize', () => { fitScreen(); document.querySelectorAll('.h-pager').forEach(el => { pagerFit(el); paintDots(el); }); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitScreen());
 
   // Disclosure panels open as bottom sheets; tapping the dimmed backdrop closes them.

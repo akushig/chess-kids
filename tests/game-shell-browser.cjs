@@ -64,6 +64,36 @@ async function piecesInside(page){
    await page.getByRole('button',{name:'다른 말도 구경하기'}).click();
    assert.equal(await page.evaluate(()=>state.screen),'workshop','showcase view leads to the workshop to see other pieces');
    await page.evaluate(()=>setSkin('royal'));
+   // Home is always the same three rows; a saved battle only adds a sticker and moves nothing. Study | playground are the same size.
+   const homeRows=()=>page.evaluate(()=>{showScreen('home');renderHome();return ['.quest-card','.destination-study','.destination-games','.hero-play'].map(sel=>{const r=document.querySelector('#screen-home '+sel).getBoundingClientRect();return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)];});});
+   await page.evaluate(()=>{const s=readData('sessions',{});delete s.play;writeData('sessions',s);});
+   const rowsEmpty=await homeRows();
+   assert.deepEqual(rowsEmpty[1].slice(1),rowsEmpty[2].slice(1),`${width}x${height} study and playground doors are the same size`);
+   await page.evaluate(()=>{playStart({mode:'ai',level:0});playCommitMove([6,4,4,4]);saveActiveSession();leaveActivity();});
+   const rowsSaved=await homeRows();
+   assert.deepEqual(rowsSaved,rowsEmpty,`${width}x${height} a saved battle moves nothing on home`);
+   assert.equal(await page.locator('#screen-home .hero-sticker').count(),1,'saved battle shows only a sticker');
+   assert.equal(await page.locator('#screen-home .hero-play b').innerText(),'체스 대전','the big button stays a start button');
+   // The play setup keeps the start button as the only big yellow action; the saved game is a quiet white row.
+   await page.evaluate(()=>goPlay());
+   assert.equal(await page.locator('#screen-play .saved-quiet').count(),1);
+   assert.equal(await page.locator('#screen-play .action-btn.green').count(),0,`${width}x${height} no green continue button on the play setup`);
+   await page.locator('#screen-play .play-start').click();
+   assert.equal(await page.locator('#choice-overlay').count(),0,'a new game starts without a continue-or-replace question');
+   assert.equal(await page.evaluate(()=>state.actionHistory.length),0);
+   await page.evaluate(()=>leaveActivity());
+   // Dialogs stop at a readable width on tablets and computers; phones keep the full width.
+   for(const [label,open,max] of [['choice',()=>showChoice('테스트',[{label:'예'},{label:'아니요'}]),460],['settings',()=>openFamilySettings(),560],['skin',()=>openSkinDetail('royal'),520]]){
+    await page.evaluate(open);
+    const w=await page.evaluate(()=>document.querySelector('.activity-dialog').getBoundingClientRect().width);
+    assert.ok(w<=max+1,`${width}x${height} ${label} dialog is ${w}px wide (max ${max})`);
+    assert.ok(w>=Math.min(max,width-24)-8,`${width}x${height} ${label} dialog uses the phone width (${w})`);
+    await page.evaluate(()=>closeActivityDialog(false));
+   }
+   // Playground: all eight games on one page, every tile the same size.
+   await page.evaluate(()=>goMiniMenu());
+   const tiles=await page.evaluate(()=>[...document.querySelectorAll('#screen-mini .playground-tile')].map(t=>{const r=t.getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),r.bottom<=innerHeight+1];}));
+   assert.equal(tiles.length,8);assert.ok(tiles.every(t=>t[0]===tiles[0][0]&&t[1]===tiles[0][1]&&t[2]),`${width}x${height} playground tiles are equal and on screen ${JSON.stringify(tiles)}`);
    // Face to face: the black side is turned around and must still show every piece.
    await page.evaluate(()=>{playStart({mode:'friend',face:true});state.play.mode='friend';state.play.face=true;renderPlay();});
    assert.ok(await page.locator('#screen-play .chess-board.face-to-face').count(),'face-to-face board');
@@ -128,6 +158,6 @@ async function piecesInside(page){
   }
   assert.deepEqual(errors,[],'no browser errors');
   fs.writeFileSync(`${output}/results.json`,JSON.stringify({checks,errors},null,2));
-  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, home piece showcase, turned pieces visible, sheets close, saved cards fit, knight board, skin preview, page buttons.`);
+  console.log(`Game shell QA passed: ${checks.length} screen checks at 6 sizes, home rows fixed, quiet continue, dialog widths, playground tiles, home piece showcase, turned pieces visible, sheets close, saved cards fit, knight board, skin preview, page buttons.`);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

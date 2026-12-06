@@ -2,31 +2,27 @@
 function renderHome() {
   if(state.activeKind)leaveActivity();
   state.miniOrigin='home';
-  const saved=getSavedSession(),profile=profileInfo();
-  const resume=saved&&!saved.complete&&SESSION_KEYS[saved.kind];
-  const recommendation=recommendedActivity(),showCard=resume||!recommendation.fallback;
+  const profile=profileInfo(),rec=recommendedActivity(),playSaved=homeEntryDetail('play').saved;
   const nextSkin=readData('pending_skin',null),stars=getAllStars(),name=profileText(profile.name),title=workshopTitle(),fresh=readData('workshop_new',null);
-  const play=homeEntryDetail('play'),knight=homeEntryDetail('knight'),learn=homeEntryDetail('mission');
   const notices=[
     window.chessUpdateReady?'<button class="new-skin-card" onclick="applyAppUpdate()">새 버전이 있어요 · 저장하고 업데이트</button>':'',
     netHomeCardHTML(),
     nextSkin?`<button class="new-skin-card" onclick="safeStore.removeItem('pending_skin');openSkinDetail('${nextSkin}')">새로운 꾸미기를 얻었어요! 지금 입혀보기</button>`:'',
     Array.isArray(fresh)&&fresh.length?`<button class="new-skin-card" onclick="goWorkshop()">공방에 새 꾸미기: ${fresh.map(profileText).join(', ')}</button>`:'',
   ].filter(Boolean).join('');
-  const quest=showCard?`<button class="resume-card quest-card" onclick="${resume?'resumeActivity()':recommendation.action}"><span class="quest-badge" aria-hidden="true">${resume?'▶':'!'}</span><span class="resume-text"><strong>${resume?'이어서 놀기':recommendation.title}</strong><small>${resume?ACTIVITY_NAMES[saved.kind]+' · 하던 판이 기다리고 있어요.':recommendation.description}</small></span><span class="card-verb">${resume?'계속':'가기'}</span></button>`:'';
+  // 홈 아래쪽은 상태와 상관없이 늘 같은 세 줄: 다음 모험(추천) · 배우기|놀이터 · 체스 대전. 하던 판은 대전 버튼 모서리 딱지로만.
+  const quest=`<button class="quest-card" onclick="${rec.action}"><span class="quest-badge" aria-hidden="true">${uiIcon('flag',22)}</span><span class="resume-text"><span class="quest-kicker">다음 모험</span><strong>${rec.title}</strong><small>${rec.description}</small></span><span class="card-verb" aria-hidden="true">가기 ›</span></button>`;
   document.getElementById('screen-home').innerHTML=`<main class="home-wrap game-lobby">
     <header class="home-topbar hud"><button class="profile-button home-profile" onclick="openFamilySettings()" aria-label="프로필 · 설정 · ${name}"><span class="home-avatar" aria-hidden="true">${profile.icon}</span><span class="hud-who"><span class="home-profile-name">${name}</span><small class="home-title-chip">${title.icon||''} ${title.name}</small></span></button><div class="home-top-actions"><button class="home-chip home-stars hud-stars" onclick="goReward()" aria-label="내 별 ${stars}개와 완료 기록"><span aria-hidden="true">⭐</span><b>${stars}</b></button><button class="hud-gear" onclick="openFamilySettings()" aria-label="설정">${uiIcon('settings',22)}</button></div></header>
     ${notices?`<div class="home-notices">${notices}</div>`:''}
     <section class="home-hero lobby-stage" aria-labelledby="home-hero-title"><h1 id="home-hero-title" class="game-logo"><span>어린이</span><b>체스</b></h1><p class="lobby-tagline">작은 한 수, 큰 세상</p>${skinShowcaseHTML()}</section>
     <div class="lobby-bottom">
       ${quest}
-      ${ongoingActivities().length?'<button class="text-button home-saved-all" onclick="openSavedActivities()">하던 놀이 모두 보기</button>':''}
       <div class="home-destinations">
-        <button class="destination-card destination-knight knight-spotlight" onclick="enterActivity('knight')">${gameIcon('journey',58)}<strong>기사의 여행</strong><small>${knight.saved?'<b class="menu-saved">▶ 이어하기</b> ':''}${knight.desc}</small></button>
-        <button class="destination-card destination-study" onclick="goStudy()">${gameIcon('learn',58)}<strong>차근차근 배우기</strong><small>${learn.saved?learn.desc:'첫걸음부터 승급까지'}</small></button>
-        <button class="destination-card destination-games" onclick="goMiniMenu()">${gameIcon('playground',58)}<strong>마음껏 놀기</strong><small>탐험과 퍼즐 놀이터</small></button>
+        <button class="destination-card destination-study" onclick="goStudy()">${gameIcon('learn',52)}<span class="dest-text"><strong>배우기</strong><small>첫걸음부터 승급까지</small></span></button>
+        <button class="destination-card destination-games" onclick="goMiniMenu()">${gameIcon('playground',52)}<span class="dest-text"><strong>놀이터</strong><small>퍼즐과 놀이 8가지</small></span></button>
       </div>
-      <button class="hero-play" onclick="goPlay()">${gameIcon('battle',62)}<span><b>체스 대전${play.saved?' 이어하기':''}</b><small${play.saved?' class="hero-save-detail"':''}>${play.desc}</small></span></button>
+      <button class="hero-play" onclick="goPlay()" aria-label="체스 대전${playSaved?' · 두던 판 있음':''}">${gameIcon('battle',62)}<span><b>체스 대전</b><small>컴퓨터 10단계 · 가족과 함께 두기</small></span>${playSaved?'<span class="hero-sticker" aria-hidden="true">두던 판 있어요</span>':''}</button>
     </div>
     ${browseNav('home')}
     <footer class="app-version">v${APP_VERSION}</footer></main>`;
@@ -63,7 +59,7 @@ function startSkinShowcase(){
 }
 // Each primary entry says what one tap will do: continue its own saved board or begin.
 function homeEntryDetail(kind){
-  const saved=activitySaved(kind),open=saved&&!saved.complete,v=open?saved.snapshot.values:null;
+  const saved=resumableSaved(kind),open=!!saved,v=open?saved.snapshot.values:null;
   if(kind==='play')return {saved:open,desc:open?playSavedDetail(v.play):'컴퓨터 10단계 · 가족과 함께 두기'};
   if(kind==='knight')return {saved:open,desc:open?knightSavedDetail(v.kt):'나이트 투어 · 모든 칸을 한 번씩'};
   const next=MISSIONS.R.findIndex((m,i)=>!m.optional&&!isMissionCleared('R',i));

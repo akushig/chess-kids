@@ -1,21 +1,21 @@
-let miniMenuCategory='explore';
 function miniArt(piece){return getPieceSVGForSkin('royal',piece,72);}
-function goMiniMenu(){leaveActivity();showScreen('mini');renderMiniMenu(miniMenuCategory);}
-function renderMiniMenu(category=miniMenuCategory){
-  const restoreFocus=!!document.activeElement?.closest?.('.collection-tabs');
+function goMiniMenu(){leaveActivity();showScreen('mini');renderMiniMenu();}
+// 놀이터: 탭 없이 놀이 8개를 같은 모양 타일로 한 화면에. 묶음 이름은 타일 위 작은 딱지로만.
+function renderMiniMenu(){
   state.miniOrigin='mini';
-  const groups=[
-    ['새로운 도전', [['solo',miniArt('bQ'),'잡아서 하나 남기기','서로 잡아서 말 하나만 남겨요 · 12판','mini-purple'],['challenge',miniArt('bN'),'내가 만든 도전장','나이트 경로를 만들고 가족에게 건네봐요','mini-blue']]],
-    ['탐험과 발견',[
-      ['knight',miniArt('wN'),'기사의 여행','나이트 투어 · 산책부터 전체 투어 · 규칙 문제 10판','mini-green'],
-      ['puzzle',miniArt('wQ'),'한 수 발견','말 잡기 · 왕 구하기 · 메이트','mini-purple']]],
-    ['길찾기',[['collector',miniArt('wB'),'별 모으기','말을 움직여 별을 모두 모아요','mini-orange'],['bomb',miniArt('wR'),'이동 수 도전','숫자가 0이 되기 전에 목표에 닿아요','mini-orange']]],
-    ['잡기와 안전',[['defense',miniArt('wP'),'성 지키기','화살표 발자국을 보고 연습 말을 잡아요','mini-blue'],['survival',miniArt('wK'),'왕 지키기','다음 공격을 피해 깃발을 모아요','mini-red']]],
+  const games=[
+    ['knight','wN','기사의 여행','나이트 투어 · 모든 칸 밟기','탐험','mini-green'],
+    ['puzzle','wQ','한 수 발견','잡기 · 왕 구하기 · 메이트','탐험','mini-purple'],
+    ['collector','wB','별 모으기','말을 움직여 별 모으기','길찾기','mini-orange'],
+    ['bomb','wR','이동 수 도전','숫자 안에 목표 닿기','길찾기','mini-orange'],
+    ['defense','wP','성 지키기','다가오는 말 잡기','잡기와 안전','mini-blue'],
+    ['survival','wK','왕 지키기','공격 피해 깃발 모으기','잡기와 안전','mini-red'],
+    ['solo','bQ','잡아서 하나 남기기','서로 잡아 하나만 남기기','새로운 도전','mini-purple'],
+    ['challenge','bN','내가 만든 도전장','나이트 길을 만들어 건네기','새로운 도전','mini-blue'],
   ];
-  const categories=[['explore','탐험과 발견'],['challenge','새로운 도전'],['path','길찾기'],['safety','잡기와 안전'],['match','대전 놀이']];
-  if(!categories.some(([id])=>id===category))category='explore';
-  miniMenuCategory=category;
-  const order=['challenge','explore','path','safety'];
-  document.getElementById('screen-mini').innerHTML=`<div class="screen-wrap browse-screen">${browseHeading('mini','놀이터','놀다 보면,<br>생각이 반짝.')}<div class="collection-tabs" role="group" aria-label="놀이 종류">${categories.map(([id,label])=>`<button aria-pressed="${id===category}" onclick="renderMiniMenu('${id}')">${label}</button>`).join('')}</div>${groups.map(([title,games],i)=>`<section class="activity-group" ${order[i]===category?'':'hidden'}><h3>${title}</h3><div class="menu-grid">${games.map(([kind,icon,name,desc,color])=>{const saved=activitySaved(kind);return `<div class="activity-menu-item"><button class="menu-btn menu-row ${color}" onclick="enterActivity('${kind}')"><span class="menu-icon" aria-hidden="true">${icon}</span><span class="menu-label"><span class="menu-title">${name}</span><span class="menu-sub">${saved?'<b class="menu-saved">▶ 이어하기</b> ':''}${desc}</span></span></button>${saved?`<button class="text-button" onclick="pickNewActivity('${kind}')">새 판 고르기</button>`:''}</div>`;}).join('')}</div></section>`).join('')}<div class="mini-match-collection" ${category==='match'?'':'hidden'}>${playContentMenuHTML()}</div></div>`;
-  if(restoreFocus)document.querySelector('#screen-mini .collection-tabs [aria-pressed="true"]')?.focus?.({preventScroll:true});
+  document.getElementById('screen-mini').innerHTML=`<div class="screen-wrap browse-screen playground-screen">${browseHeading('mini','놀이터')}<div class="playground-grid">${games.map(([kind,piece,name,desc,tag,color])=>`<button class="menu-btn playground-tile ${color}" onclick="enterActivity('${kind}')" aria-label="${name} · ${desc}"><span class="tile-in"><span class="tile-tag">${tag}</span><span class="menu-icon" aria-hidden="true">${miniArt(piece)}</span><span class="tile-text"><span class="menu-title">${name}</span><span class="menu-sub">${desc}</span></span></span></button>`).join('')}</div><button class="text-button playground-more" onclick="openMatchGames()">${uiIcon('people',18)} 대전 놀이 · 원정대 · 팀 체스 · 장면 대전</button></div>`;
+}
+// 대전 놀이 묶음은 창으로: 카드를 누르면 창이 닫히고 그 놀이로 간다.
+function openMatchGames(){
+  showActivityDialog('대전 놀이',`<div class="match-games" onclick="if(event.target.closest('button'))closeActivityDialog(false)">${playContentMenuHTML()}</div>`,[{label:'닫기',action:()=>{},tone:'secondary'}],'match-overlay');
 }

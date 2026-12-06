@@ -95,7 +95,7 @@ window.addEventListener?.('pagehide',saveActiveSession);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveActiveSession();});
 
 function requestActivityUndo() {
-  if(state.activeKind==='play'&&state.play.mode==='friend'){playTimerPauseForHelp();showChoice('둘 다 한 수 되돌리기에 동의하나요?',[{label:'함께 되돌리기',action:undoActivity},{label:'그대로 두기',action:()=>playTimerStart()}],()=>playTimerStart());}
+  if(state.activeKind==='play'&&state.play.mode==='friend'){playTimerPauseForHelp();showChoice('둘 다 한 수 되돌리기에 동의하나요?',[{label:'함께 되돌리기',action:undoActivity},{label:'그대로 두기',action:()=>playTimerStart()}],()=>playTimerStart(),'한 수 되돌리기');}
   else undoActivity();
 }
 
@@ -160,7 +160,7 @@ function getSavedSession(saved=readData('last_session',null)){
 
 const ACTIVITY_NAMES={lesson:'체스 수업',course:'승급 과정',challenge:'내가 만든 도전장',solo:'잡아서 하나 남기기',mission:'모험',puzzle:'한 수 발견',play:'체스 대전',knight:'기사의 여행',collector:'별 모으기',bomb:'이동 수 도전',defense:'성 지키기',survival:'왕 지키기'};
 const KNIGHT_MODE_NAMES={walk:'산책',explore:'10칸 탐험',tour:'전체 투어',puzzle:'규칙 문제'};
-function ongoingActivities(){return Object.entries(readData('sessions',{})).filter(([kind,s])=>!!getSavedSession(s)&&!s.complete).sort((a,b)=>b[1].updatedAt-a[1].updatedAt);}
+function ongoingActivities(){return Object.entries(readData('sessions',{})).filter(([kind,s])=>RESUMABLE_KINDS.has(kind)&&!!getSavedSession(s)&&!s.complete).sort((a,b)=>b[1].updatedAt-a[1].updatedAt);}
 function openSavedActivities(){
  const entries=ongoingActivities();if(!entries.length)return;
  showChoice('하던 놀이를 이어서 해요.',[...entries.map(([kind])=>({label:ACTIVITY_NAMES[kind],action:()=>resumeActivity(kind)})),{label:'닫기',action:()=>{}}]);
@@ -168,7 +168,12 @@ function openSavedActivities(){
 function recommendedActivity(){
  const saved=getSavedSession();
  // fallback: a general suggestion that the home entries already offer.
- if(!saved?.complete&&readData('experience','beginner')==='challenge')return {action:'goPlay()',title:'나에게 맞는 대전',description:'표준 판과 10단계 상대를 골라 도전해요.',fallback:true};
+ if(!saved?.complete&&readData('experience','beginner')==='challenge'){
+  // 대전은 홈의 큰 버튼이 이미 맡으므로, 도전하는 아이에게는 아직 안 해본 체스 수업을 권한다.
+  const lessons=lessonProgressAll(),next=LESSONS.find(l=>!lessons[l.id]?.completed);
+  if(next)return {action:`openLesson('${next.id}')`,title:`체스 수업 ${next.number}. ${next.title}`,description:next.skill,fallback:true};
+  return {action:'goPuzzleLevelSelect()',title:'한 수 발견',description:'잡기부터 왕 구하기까지 장면 속 한 수를 찾아요.',fallback:true};
+ }
  if(saved?.complete&&saved.kind==='lesson'){
   const index=LESSONS.findIndex(l=>l.id===saved.snapshot.values.lesson.lessonId),next=LESSONS[index+1];
   return next?{action:`openLesson('${next.id}')`,title:'다음 체스 수업',description:`${next.number}. ${next.title} · ${next.skill}`}:{action:'goPlay()',title:'배운 것을 대전에서',description:'두기 전에 상대가 다음에 무엇을 잡을지 살피며 한 판 두어요.'};
@@ -192,38 +197,34 @@ function recommendedActivity(){
  return next>=0?{action:`goMissionPlay('R',${next})`,title:'룩과 모험하기',description:'한 걸음씩 해봐요. 막히면 돌아와도 괜찮아요.',fallback:true}:{action:'goKnightSetup()',title:'나이트와 놀기',description:'좋아하는 목표를 골라서 뛰어봐요.',fallback:true};
 }
 
-// Menu entry always continues a valid saved activity. Explicit replacement is separate.
+// 이어하기는 '긴 판'에만: 체스 대전·체스 수업·승급 과정. 짧은 놀이(퍼즐·모험 한 단계·나이트·미니 게임)는
+// 아이들이 대개 끝을 안 보고 나가므로, 다시 들어오면 늘 새로 시작한다(저장은 앱이 꺼졌을 때 대비로만 남는다).
+const RESUMABLE_KINDS=new Set(['play','lesson','course']);
 function activitySaved(kind){return getSavedSession(readData('sessions',{})[kind]??null)||null;}
+function resumableSaved(kind){const s=RESUMABLE_KINDS.has(kind)?activitySaved(kind):null;return s&&!s.complete?s:null;}
+// 메뉴 입구는 늘 '시작'이다. 이어하기는 각 화면 안의 조용한 카드에서만 고른다.
 function enterActivity(kind){
-  saveActiveSession();const saved=activitySaved(kind);
-  if(saved&&!saved.complete)return resumeActivity(kind);
+  saveActiveSession();
   return startDefaultActivity(kind);
 }
+// 새로 시작할 때는 아직 별을 못 받은 첫 단계부터(다 깼으면 1단계부터 다시).
+function nextMiniLevel(levels){const done=getMiniGameProgress(),i=levels.findIndex(lv=>!done[lv.id]);return i<0?0:i;}
 function startDefaultActivity(kind){
-  ({lesson:()=>goLessons(),course:()=>goCourse(),challenge:goChallenges,solo:goSoloMenu,knight:()=>goKnightTour(undefined,preferredKnightMode()),collector:()=>goCollector(0),bomb:()=>goBomb(0),defense:()=>goDefense(0),survival:()=>goSurvival(0),puzzle:goPuzzleLevelSelect,mission:()=>{const i=MISSIONS.R.findIndex((m,i)=>!m.optional&&!isMissionCleared('R',i));if(i<0)return goAdventure();goMissionPlay('R',i);},play:goPlay}[kind])?.();
+  ({lesson:()=>goLessons(),course:()=>goCourse(),challenge:goChallenges,solo:goSoloMenu,knight:()=>goKnightTour(undefined,preferredKnightMode()),collector:()=>goCollector(nextMiniLevel(COLLECTOR_LEVELS)),bomb:()=>goBomb(nextMiniLevel(BOMB_LEVELS)),defense:()=>goDefense(nextMiniLevel(DEFENSE_LEVELS)),survival:()=>goSurvival(nextMiniLevel(SURVIVAL_LEVELS)),puzzle:goPuzzleLevelSelect,mission:()=>{const i=MISSIONS.R.findIndex((m,i)=>!m.optional&&!isMissionCleared('R',i));if(i<0)return goAdventure();goMissionPlay('R',i);},play:goPlay}[kind])?.();
 }
+// 새 판을 고르면 묻지 않고 바로 시작한다. 하던 판은 새 판으로 바뀌고, 별과 완료 기록은 그대로다.
 function requestNewActivity(kind,start=()=>startDefaultActivity(kind)){
-  saveActiveSession();const saved=activitySaved(kind);
-  if(!saved||saved.complete)return start();
-  showChoice('새 판을 시작하면 이 놀이의 하던 판이 바뀌어요. 모은 별과 완료 기록은 그대로예요.',[
-    {label:'하던 판 이어하기',action:()=>resumeActivity(kind)},
-    {label:'새 판 시작',action:start},
-    {label:'취소',action:()=>{}},
-  ]);
+  saveActiveSession();
+  return start();
 }
+// 하던 판은 화면 위쪽의 조용한 흰 카드 한 줄로만 알려 준다: 큰 시작 버튼은 늘 '새 판'이다.
 function savedActivityCard(kind){
-  const saved=activitySaved(kind);if(!saved||saved.complete)return '';
+  const saved=resumableSaved(kind);if(!saved)return '';
   const v=saved.snapshot.values;
-  const detail=kind==='mission'?`${t(PIECE_NAMES[v.missionPiece])} ${v.missionIdx+1}단계`:kind==='knight'?knightSavedDetail(v.kt):kind==='play'?playSavedDetail(v.play):'하던 판이 기다려요';
-  // The play entry is already the new-game selector: say when the saved board would be replaced instead.
-  const after=kind==='play'?'<p class="saved-activity-note">아래에서 고른 새 판은 시작할 때 하던 판을 바꿀지 먼저 물어봐요.</p>':`<button class="text-button" onclick="pickNewActivity('${kind}')">새 판 고르기</button>`;
-  return `<div class="saved-activity"><button class="action-btn green" onclick="resumeActivity('${kind}')">▶ ${kind==='play'?'하던 판':ACTIVITY_NAMES[kind]} 이어하기 · ${detail}</button>${after}</div>`;
+  const detail=kind==='play'?playSavedDetail(v.play):'하던 판이 있어요';
+  return `<div class="saved-activity saved-quiet"><span class="saved-quiet-icon" aria-hidden="true">⏸</span><span class="saved-quiet-text"><b>${kind==='play'?'두던 판':ACTIVITY_NAMES[kind]}</b><small>${detail}</small></span><button class="saved-quiet-btn" onclick="resumeActivity('${kind}')" aria-label="${kind==='play'?'두던 판':ACTIVITY_NAMES[kind]} 이어 두기 · ${detail}">이어 두기</button></div>`;
 }
-function openMissionStage(piece,index){
-  const saved=activitySaved('mission');
-  if(saved?.params.id===MISSIONS[piece][index].id)return resumeActivity('mission');
-  requestNewActivity('mission',()=>goMissionPlay(piece,index));
-}
+function openMissionStage(piece,index){goMissionPlay(piece,index);}
 function nextBasicMission(piece,index){return MISSIONS[piece].findIndex((m,i)=>i>index&&!m.optional);}
 // 비숍·퀸은 기본 모험을 마치면 첫 대전으로 이어진다. 룩·나이트는 기존 연결을 먼저 두고 첫 대전을 함께 준다.
 function missionTransfer(piece){if(piece==='B'||piece==='Q')return {action:`playStarterBattle('${piece}')`,label:playPresetTitle(piece)};return piece==='N'?{action:'enterActivity(\'knight\')',label:'나이트와 탐험하기'}:piece==='R'?{action:'enterActivity(\'defense\')',label:'룩으로 성 지키기'}:{action:'goPlay()',label:'배운 말로 대전하기'};}
@@ -280,11 +281,6 @@ function practiceBoardHTML(kind,next=false){
 }
 
 function pickNewActivity(kind){
-  // Opening a selector is safe; confirm once when a replacement board is chosen.
-  if(kind==='challenge')return goChallenges();
-  if(kind==='solo')return goSoloMenu();
   if(kind==='play')return goPlay();
-  if(kind==='puzzle')return goPuzzleLevelSelect();
-  if(kind==='mission')return goAdventure();
-  requestNewActivity(kind);
+  enterActivity(kind);
 }

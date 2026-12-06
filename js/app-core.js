@@ -503,11 +503,11 @@ function showActivityDialog(title,html,actions=[],id='choice-overlay',onDismiss=
   activityDialog={overlay,focus:document.activeElement,keydown,onDismiss};
   overlay.querySelector('.dialog-close').onclick=()=>closeActivityDialog();
   overlay.querySelector('.dialog-read').onclick=()=>speakGuide(title+' '+overlay.querySelector('.activity-dialog-body').textContent);
-  actions.forEach((choice,i)=>{const b=document.createElement('button');b.className='action-btn '+(i?'secondary':'green')+(/다음/.test(choice.label)?' progress-action':'');b.textContent=choice.label;b.onclick=()=>{closeActivityDialog(false);choice.action?.();};overlay.querySelector('footer').appendChild(b);});
+  actions.forEach((choice,i)=>{const b=document.createElement('button');b.className='action-btn '+(choice.tone||(i?'secondary':'green'))+(/다음/.test(choice.label)?' progress-action':'');b.textContent=choice.label;b.onclick=()=>{closeActivityDialog(false);choice.action?.();};overlay.querySelector('footer').appendChild(b);});
   document.body.appendChild(overlay);document.getElementById('app').inert=true;
   document.addEventListener('keydown',keydown);(overlay.querySelector('footer button')||overlay.querySelector('button')).focus({preventScroll:true});
 }
-function showChoice(message,choices,onDismiss=null){showActivityDialog('골라 주세요',`<p>${message}</p>`,choices,'choice-overlay',onDismiss);}
+function showChoice(message,choices,onDismiss=null,title='골라 주세요'){showActivityDialog(title,`<p>${message}</p>`,choices,'choice-overlay',onDismiss);}
 
 function applyAppUpdate(){
   saveActiveSession();const waiting=window.chessWorkerRegistration?.waiting;

@@ -68,7 +68,7 @@ test('a rule board survives leaving, a fresh app and undo, and is saved so older
  const played=a.run('played');assert.ok(played>1);
  const record=JSON.parse(a.run("JSON.stringify(readData('sessions',{}).knight)"));assert.equal(record.version,2);assert.equal(record.snapshot.values.kt.mode,'puzzle');
  const before=a.run("JSON.stringify([readData('sessions',{}).knight.snapshot.values.kt,readData('sessions',{}).knight.history.length])");
- const b=load(Object.fromEntries(a.storage));b.run("enterActivity('knight')");
+ const b=load(Object.fromEntries(a.storage));b.run("resumeActivity('knight')");
  assert.equal(b.run('JSON.stringify([state.kt,state.actionHistory.length])'),before);assert.equal(b.run('ktNextMark(state.kt)'),1);
  assert.equal(b.run('state.actionHistory.length'),played);
  b.run('undoActivity()');assert.equal(b.run('state.kt.moveCount'),played-1);assert.equal(b.run('ktNextMark(state.kt)'),0,'undo also takes back the mark');assert.equal(b.run('state.kt.puzzle.id'),'knight-order-mixed-6-v1');
@@ -96,9 +96,9 @@ test('profile files are version 2 only with a rule board, still read version 1, 
  const a=load();a.run("goKnightTour(0,'tour');knightTourClick(2,1);leaveActivity()");const v1=a.run('JSON.stringify(createProfileBackup())');assert.equal(JSON.parse(v1).version,1);
  a.run("goKnightPuzzle('knight-shape-pond-6-v1');for(const [r,c] of KNIGHT_PUZZLES[2].solution.slice(1,5))knightTourClick(r,c);leaveActivity()");
  const v2=a.run('JSON.stringify(createProfileBackup())');assert.equal(JSON.parse(v2).version,2);
- const b=load();b.run(`switchProfile(importProfileBackup(parseProfileBackup(${JSON.stringify(v2)})).id);enterActivity('knight')`);
+ const b=load();b.run(`switchProfile(importProfileBackup(parseProfileBackup(${JSON.stringify(v2)})).id);resumeActivity('knight')`);
  assert.equal(b.run('state.kt.puzzle.id'),'knight-shape-pond-6-v1');assert.equal(b.run('state.kt.moveCount'),4);assert.equal(b.run('state.actionHistory.length'),4);b.run('undoActivity()');assert.equal(b.run('state.kt.moveCount'),3);
- const c=load();c.run(`switchProfile(importProfileBackup(parseProfileBackup(${JSON.stringify(v1)})).id);enterActivity('knight')`);assert.equal(c.run('state.kt.mode'),'tour');assert.equal(c.run('state.kt.moveCount'),1);
+ const c=load();c.run(`switchProfile(importProfileBackup(parseProfileBackup(${JSON.stringify(v1)})).id);resumeActivity('knight')`);assert.equal(c.run('state.kt.mode'),'tour');assert.equal(c.run('state.kt.moveCount'),1);
  const file=JSON.parse(v2),sessions=JSON.parse(file.data.sessions);sessions.knight.snapshot.values.kt.board[2][2]=true;file.data.sessions=JSON.stringify(sessions);
  assert.throws(()=>c.run(`parseProfileBackup(${JSON.stringify(JSON.stringify(file))})`),/진행 중인 판/);
  const future={...JSON.parse(v2),version:8};assert.throws(()=>c.run(`parseProfileBackup(${JSON.stringify(JSON.stringify(future))})`),/이 버전의 파일은/);
@@ -106,19 +106,15 @@ test('profile files are version 2 only with a rule board, still read version 1, 
  const d=load();d.run("goKnightPuzzle('knight-shape-hole-5-v1');for(const [r,c] of KNIGHT_PUZZLES[0].solution.slice(1))knightTourClick(r,c);leaveActivity()");assert.equal(JSON.parse(d.run('JSON.stringify(createProfileBackup())')).version,2);
 });
 
-test('choosing, finishing and moving to the next board keeps saved progress and confirms replacements',()=>{
+test('choosing, finishing and moving to the next board; a list pick always starts that board fresh without asking',()=>{
  const {run,elements}=load();
  run("goKnightPuzzle('knight-shape-hole-5-v1');for(const [r,c] of KNIGHT_PUZZLES[0].solution.slice(1))knightTourClick(r,c)");
  let html=elements.get('screen-mini').innerHTML;assert.match(html,/openKnightPuzzle\('knight-shape-plus-6-v1'\)">다음 문제/);assert.match(html,/goKnightPuzzles\(\)">규칙 문제 고르기/);
  run("openKnightPuzzle('knight-shape-plus-6-v1')");assert.equal(run('state.kt.puzzle.id'),'knight-shape-plus-6-v1');run('knightTourClick(...ktMoves(state.kt)[0])');
- run('goKnightPuzzles()');html=elements.get('screen-mini').innerHTML;assert.match(html,/1\. 가운데 구멍.*✓ 완료/s);assert.match(html,/2\. 십자 모양.*▶ 하던 판/s);assert.match(html,/하던 규칙 문제 이어하기/);
+ run('goKnightPuzzles()');html=elements.get('screen-mini').innerHTML;assert.match(html,/1\. 가운데 구멍.*✓ 완료/s);assert.doesNotMatch(html,/하던 판|이어하기/,'short boards are not offered to continue');
  assert.equal((html.match(/class="kp-card"/g)||[]).length,10);
- run("openKnightPuzzle('knight-shape-plus-6-v1')");assert.equal(run('state.kt.moveCount'),1,'same board resumes');
- run("goKnightPuzzles();globalThis.choice=null;showChoice=(m,c)=>{choice={m,c};};openKnightPuzzle('knight-order-two-5-v1')");assert.match(run('choice.m'),/하던 판이 바뀌어요/);
- assert.equal(run("readData('sessions',{}).knight.snapshot.values.kt.puzzle.id"),'knight-shape-plus-6-v1','nothing replaced before confirming');
- run('choice.c[1].action()');assert.equal(run('state.kt.puzzle.id'),'knight-order-two-5-v1');
- // An untouched board (no moves) is not worth a confirmation, matching the knight screen.
- run("goKnightPuzzles();choice=null;openKnightPuzzle('knight-order-center-5-v1')");assert.equal(run('choice'),null);assert.equal(run('state.kt.puzzle.id'),'knight-order-center-5-v1');
+ run("globalThis.choice=null;showChoice=(m,c)=>{choice={m,c};};openKnightPuzzle('knight-shape-plus-6-v1')");assert.equal(run('choice'),null,'no question');assert.equal(run('state.kt.moveCount'),0,'same board starts fresh');
+ run("knightTourClick(...ktMoves(state.kt)[0]);goKnightPuzzles();openKnightPuzzle('knight-order-two-5-v1')");assert.equal(run('choice'),null);assert.equal(run('state.kt.puzzle.id'),'knight-order-two-5-v1');
  run("goKnightPuzzle('knight-order-edges-7-v1');for(const [r,c] of KNIGHT_PUZZLES[9].solution.slice(1))knightTourClick(r,c)");assert.match(elements.get('screen-mini').innerHTML,/onclick="goKnightPuzzles\(\)">문제 고르기/);
  run("showScreen('home');renderHome()");assert.match(elements.get('screen-home').innerHTML,/규칙 문제 고르기/);
  run("goKnightTour(0,'tour')");assert.equal(run('state.kt.puzzle'),undefined);assert.equal(run('JSON.stringify(ktMoves(state.kt))'),run('JSON.stringify(getKnightMoves(...state.kt.pos,state.kt.size,state.kt.board))'),'free tours are unchanged');
@@ -131,7 +127,7 @@ test('back from a rule puzzle returns to its list, and the list returns to where
  run("goKnightPuzzles();openKnightPuzzle('knight-order-two-5-v1');knightTourClick(3,2)");
  let html=elements.get('screen-mini').innerHTML;assert.match(html,/onclick="goKnightPuzzles\(\)">← 규칙 문제/);assert.doesNotMatch(html,/← 홈/);
  run('goKnightPuzzles()');html=elements.get('screen-mini').innerHTML;
- assert.equal(run('state.activeKind'),null);assert.match(html,/1\. 두 모서리.*▶ 하던 판/s,'the board is kept');assert.match(html,/onclick="showScreen\('home'\);renderHome\(\)">← 홈/);assert.doesNotMatch(html,/enterActivity\('knight'\)">←/,'no list ↔ puzzle loop');
- run("openKnightPuzzle('knight-order-two-5-v1')");assert.equal(run('state.kt.moveCount'),1,'the same board resumes');
+ assert.equal(run('state.activeKind'),null);assert.equal(run("readData('sessions',{}).knight.snapshot.values.kt.moveCount"),1,'the board is stored');assert.match(html,/onclick="showScreen\('home'\);renderHome\(\)">← 홈/);assert.doesNotMatch(html,/enterActivity\('knight'\)">←/,'no list ↔ puzzle loop');
+ run("openKnightPuzzle('knight-order-two-5-v1')");assert.equal(run('state.kt.moveCount'),0,'picking it again starts fresh');
  run("goMiniMenu();goKnightPuzzles()");assert.match(elements.get('screen-mini').innerHTML,/onclick="goMiniMenu\(\)">← 놀이터/);
 });
